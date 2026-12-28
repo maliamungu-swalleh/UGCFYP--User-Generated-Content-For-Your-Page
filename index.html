@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme-preset="oled">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#000000" />
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('ugcfyp_theme_mode');
+          var preset = localStorage.getItem('ugcfyp_theme_preset');
+          var validPreset = preset === 'consumer' || preset === 'minimal' || preset === 'oled' ? preset : 'oled';
+          document.documentElement.setAttribute('data-theme-preset', validPreset);
+          if (mode === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="UGCFYP" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <title>UGCFYP — User Generated Content For You Platform</title>
+    <meta
+      name="description"
+      content="Discover public profiles for Creators, Musicians, Brands, Agencies, and Record Labels on UGCFYP — the professional creator economy platform."
+    />
+    <meta property="og:site_name" content="UGCFYP" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="UGCFYP — User Generated Content For You Platform" />
+    <meta
+      property="og:description"
+      content="Discover public profiles for Creators, Musicians, Brands, Agencies, and Record Labels on UGCFYP — the professional creator economy platform."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="UGCFYP — User Generated Content For You Platform" />
+    <meta
+      name="twitter:description"
+      content="Discover public profiles for Creators, Musicians, Brands, Agencies, and Record Labels on UGCFYP — the professional creator economy platform."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json" id="ugcfyp-jsonld">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "UGCFYP",
+        "alternateName": "User Generated Content For You Platform",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "description": "A professional creator economy and influencer marketing platform connecting Creators, Musicians, Brands, Agencies, and Record Labels.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-background text-foreground antialiased selection:bg-primary/15 selection:text-primary">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

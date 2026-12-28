@@ -1,0 +1,6 @@
+{
+  "name": "UGCFYP",
+  "description": "User Generated Content For You Platform — Unified creator economy, brand campaign, licensing, commerce, and financial workspace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

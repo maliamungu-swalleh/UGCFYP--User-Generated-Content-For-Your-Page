@@ -1,0 +1,140 @@
+/**
+ * UGCFYP — Stage 01: Guest Discovery
+ * Strict public-only TypeScript domain types.
+ * Never add private email, passwords, wallet, transaction, workspace,
+ * or campaign fields to PublicProfile or any Stage 01 guest view.
+ */
+
+export type PublicRouteKey =
+  | 'home'
+  | 'explore'
+  | 'profile'
+  | 'about'
+  | 'how_it_works'
+  | 'features'
+  | 'for_creatives'
+  | 'for_businesses'
+  | 'pricing'
+  | 'help'
+  | 'contact'
+  | 'terms'
+  | 'privacy'
+  | 'register'
+  | 'login'
+  | 'verify_email'
+  | 'email_verified'
+  | 'email_verification_expired'
+  | 'forgot_password'
+  | 'reset_password'
+  | 'two_factor'
+  | 'onboarding'
+  | 'account'
+  | 'not_found';
+
+export type ProfileFamily = 'creative' | 'business';
+
+export type CreativeSubtype = 'creator' | 'musician';
+export type BusinessSubtype = 'brand' | 'agency' | 'record_label';
+export type ProfileSubtype = CreativeSubtype | BusinessSubtype;
+
+export interface ExternalPublicLink {
+  id: string;
+  label: string;
+  url: string;
+  platform: 'website' | 'youtube' | 'spotify' | 'instagram' | 'linkedin' | 'soundcloud' | 'tiktok' | 'press';
+}
+
+export interface PortfolioItem {
+  id: string;
+  title: string;
+  type: 'video' | 'photography' | 'audio' | 'case_study' | 'release' | 'product';
+  year: string;
+  summary: string;
+  imageUrl?: string;
+  externalUrl?: string;
+  metadata?: string;
+}
+
+export interface PublicBusinessInfo {
+  foundedYear: string;
+  industry: string;
+  serviceRegions: string[];
+  teamSizeRange?: string;
+  publicInquiryNote?: string;
+}
+
+export interface PublicMusicInfo {
+  primaryRole: string;
+  labelAffiliation?: string;
+  releaseCount: number;
+  featuredReleaseTitle: string;
+  featuredReleaseYear: string;
+}
+
+/**
+ * Public Profile projection exposed to unauthenticated guests.
+ * Note: In the future Laravel 13 + Inertia.js backend, this projection MUST be
+ * serialized server-side from an explicit allowlist Resource class — never by
+ * stripping private fields in React.
+ */
+export interface PublicProfile {
+  id: string;
+  /** Unique username without leading @, used for /@username URLs */
+  username: string;
+  /** Formatted handle with leading @ */
+  handle: string;
+  displayName: string;
+  family: ProfileFamily;
+  subtype: ProfileSubtype;
+  avatarUrl: string;
+  bannerUrl: string;
+  shortBio: string;
+  biography: string;
+  primaryCategory: string;
+  categories: string[];
+  niches: string[];
+  genres: string[];
+  location: string;
+  locationVisible: boolean;
+  languages: string[];
+  website: string;
+  externalLinks: ExternalPublicLink[];
+  portfolio: PortfolioItem[];
+  /** Subtype-specific optional metadata */
+  specialties?: string[];
+  services?: string[];
+  musicInfo?: PublicMusicInfo;
+  catalogFocus?: string[];
+  businessInfo?: PublicBusinessInfo;
+  /** Demonstration data marker — always true in Stage 01 */
+  isDemonstration: true;
+  updatedAt: string;
+}
+
+export type ProfileSortOption = 'recent' | 'name_asc' | 'name_desc';
+
+export interface ExploreFilters {
+  query: string;
+  family: 'all' | ProfileFamily;
+  subtype: 'all' | ProfileSubtype;
+  location: string;
+  language: string;
+  sort: ProfileSortOption;
+}
+
+export interface HelpArticle {
+  id: string;
+  category: 'Getting Started' | 'Public Profiles' | 'Plans & Pricing' | 'Trust & Privacy' | 'Platform Overview';
+  title: string;
+  summary: string;
+  body: string[];
+  updatedLabel: string;
+  isDemonstration: true;
+}
+
+export interface FaqEntry {
+  id: string;
+  question: string;
+  answer: string;
+  category: string;
+}
