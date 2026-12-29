@@ -1,15 +1,80 @@
-import type { PublicRouteKey } from '@/src/types/discovery';
+import type { PublicRouteKey, UcpSection } from '@/src/types/discovery';
 
 export interface ParsedRoute {
   route: PublicRouteKey;
   username?: string;
+  ucpSection?: UcpSection;
 }
+
+export const UCP_SECTION_PATHS: Record<UcpSection, string> = {
+  overview: '/account',
+  profile: '/account/profile',
+  settings: '/account/settings',
+  modes: '/account/modes',
+  wallet: '/account/wallet',
+  campaigns: '/account/campaigns',
+  studio: '/account/studio',
+  bookings: '/account/bookings',
+  marketplace: '/account/marketplace',
+  membership: '/account/membership',
+  trust: '/account/trust',
+  academy: '/account/academy',
+  security: '/account/security',
+  notifications: '/account/notifications',
+  privacy: '/account/privacy',
+  preferences: '/account/preferences',
+  help: '/account/help',
+};
+
+const UCP_SLUG_TO_SECTION: Record<string, UcpSection> = {
+  overview: 'overview',
+  profile: 'profile',
+  'public-profile': 'profile',
+  settings: 'settings',
+  'account-settings': 'settings',
+  modes: 'modes',
+  'account-modes': 'modes',
+  capabilities: 'modes',
+  wallet: 'wallet',
+  finance: 'wallet',
+  ledger: 'wallet',
+  campaigns: 'campaigns',
+  studio: 'studio',
+  content: 'studio',
+  music: 'studio',
+  bookings: 'bookings',
+  booking: 'bookings',
+  marketplace: 'marketplace',
+  licensing: 'marketplace',
+  commerce: 'marketplace',
+  events: 'marketplace',
+  adspace: 'marketplace',
+  partnerships: 'marketplace',
+  membership: 'membership',
+  plan: 'membership',
+  subscription: 'membership',
+  trust: 'trust',
+  kyc: 'trust',
+  verification: 'trust',
+  academy: 'academy',
+  learn: 'academy',
+  security: 'security',
+  'login-security': 'security',
+  notifications: 'notifications',
+  privacy: 'privacy',
+  preferences: 'preferences',
+  help: 'help',
+  support: 'help',
+};
 
 const PATH_TO_ROUTE: Record<string, PublicRouteKey> = {
   '': 'home',
   home: 'home',
   explore: 'explore',
   profiles: 'explore',
+  'yellow-pages': 'yellow_pages',
+  yellowpages: 'yellow_pages',
+  directory: 'yellow_pages',
   about: 'about',
   'how-it-works': 'how_it_works',
   features: 'features',
@@ -46,6 +111,7 @@ const PATH_TO_ROUTE: Record<string, PublicRouteKey> = {
 const ROUTE_TO_PATH: Record<Exclude<PublicRouteKey, 'profile' | 'not_found'>, string> = {
   home: '/',
   explore: '/explore',
+  yellow_pages: '/yellow-pages',
   about: '/about',
   how_it_works: '/how-it-works',
   features: '/features',
@@ -86,6 +152,20 @@ export function parseLocationPath(raw: string): ParsedRoute {
   }
 
   const lower = trimmed.toLowerCase();
+
+  // Nested /account/* and /settings/* routes for Stage 06 UCP
+  if (lower === 'account' || lower === 'settings') {
+    return { route: 'account', ucpSection: 'overview' };
+  }
+  if (lower.startsWith('account/') || lower.startsWith('settings/')) {
+    const sub = lower.split('/')[1] ?? 'overview';
+    const section = UCP_SLUG_TO_SECTION[sub];
+    if (section) {
+      return { route: 'account', ucpSection: section };
+    }
+    return { route: 'account', ucpSection: 'overview' };
+  }
+
   const matched = PATH_TO_ROUTE[lower];
   if (matched) {
     return { route: matched };
@@ -96,7 +176,6 @@ export function parseLocationPath(raw: string): ParsedRoute {
 
 export function readCurrentRoute(): ParsedRoute {
   if (typeof window === 'undefined') return { route: 'home' };
-  // Prefer pathname (supports real shareable /@username URLs and Laravel Inertia migration)
   if (window.location.pathname && window.location.pathname !== '/') {
     return parseLocationPath(window.location.pathname);
   }
@@ -106,9 +185,16 @@ export function readCurrentRoute(): ParsedRoute {
   return { route: 'home' };
 }
 
-export function buildRoutePath(route: PublicRouteKey, username?: string): string {
+export function buildRoutePath(
+  route: PublicRouteKey,
+  username?: string,
+  ucpSection?: UcpSection,
+): string {
   if (route === 'profile' && username) {
     return `/@${encodeURIComponent(username.replace(/^@/, '').toLowerCase())}`;
+  }
+  if (route === 'account' && ucpSection) {
+    return UCP_SECTION_PATHS[ucpSection];
   }
   if (route === 'not_found') return '/404';
   return ROUTE_TO_PATH[route === 'profile' ? 'home' : route];
@@ -119,13 +205,14 @@ export function navigateToRoute(
   username?: string,
   replace = false,
   search = '',
+  ucpSection?: UcpSection,
 ): string {
-  const path = `${buildRoutePath(route, username)}${search}`;
+  const path = `${buildRoutePath(route, username, ucpSection)}${search}`;
   if (typeof window !== 'undefined') {
     if (replace) {
-      window.history.replaceState({ route, username }, '', path);
+      window.history.replaceState({ route, username, ucpSection }, '', path);
     } else {
-      window.history.pushState({ route, username }, '', path);
+      window.history.pushState({ route, username, ucpSection }, '', path);
     }
   }
   return path;

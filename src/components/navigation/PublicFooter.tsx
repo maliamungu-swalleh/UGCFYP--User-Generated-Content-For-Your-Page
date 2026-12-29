@@ -47,6 +47,7 @@ export function PublicFooter({ onNavigate, isAuthenticated = false }: PublicFoot
             <h2 className="text-sm font-semibold text-white">Discovery</h2>
             <nav aria-label="Footer discovery links" className="flex flex-col gap-2.5">
               {linkBtn('explore', 'Explore')}
+              {linkBtn('yellow_pages', 'Yellow Pages')}
               {linkBtn('for_creatives', 'For Creatives')}
               {linkBtn('for_businesses', 'For Businesses')}
               {linkBtn('how_it_works', 'How It Works')}
@@ -82,14 +83,14 @@ export function PublicFooter({ onNavigate, isAuthenticated = false }: PublicFoot
               {linkBtn('privacy', 'Privacy')}
             </nav>
             <p className="pt-3 text-xs leading-relaxed text-slate-400">
-              Frontend preview built for Laravel 13, Inertia.js, and Fortify integration.
+              Built for Creators, Musicians, Brands, Agencies, and Record Labels.
             </p>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-slate-800 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} UGCFYP (User Generated Content For You Platform). All rights reserved.</p>
-          <p>International creator economy platform · Frontend preview</p>
+          <p>International creator economy platform · Interactive preview</p>
         </div>
       </div>
     </footer>

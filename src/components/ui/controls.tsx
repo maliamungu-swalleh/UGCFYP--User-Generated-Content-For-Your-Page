@@ -64,26 +64,44 @@ export function Switch({ checked, onCheckedChange, id, label, disabled }: Switch
   );
 }
 
+export type AvatarSize = 'sm' | 'md' | 'lg' | 32 | 48 | 80 | 128 | 200;
+
 interface AvatarProps {
   src?: string;
   name: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: AvatarSize;
   className?: string;
 }
 
+const AVATAR_SIZE_CLASSES: Record<AvatarSize, string> = {
+  sm: 'h-8 w-8 text-xs',
+  md: 'h-10 w-10 text-sm',
+  lg: 'h-14 w-14 text-base',
+  32: 'h-8 w-8 text-[11px]',
+  48: 'h-12 w-12 text-sm',
+  80: 'h-20 w-20 text-xl',
+  128: 'h-32 w-32 text-3xl',
+  200: 'h-[200px] w-[200px] text-5xl',
+};
+
 export function Avatar({ src, name, size = 'md', className }: AvatarProps) {
   const [failed, setFailed] = React.useState(false);
-  const sizeClass =
-    size === 'sm' ? 'h-8 w-8 text-xs' : size === 'lg' ? 'h-14 w-14 text-base' : 'h-10 w-10 text-sm';
+
+  React.useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  const sizeClass = AVATAR_SIZE_CLASSES[size];
 
   if (!src || failed) {
     return (
       <div
         className={cn(
-          'inline-flex shrink-0 items-center justify-center rounded-full bg-accent font-medium text-accent-foreground border border-border',
+          'inline-flex shrink-0 items-center justify-center rounded-full bg-secondary font-semibold text-foreground border border-border select-none',
           sizeClass,
           className,
         )}
+        role="img"
         aria-label={name}
       >
         {getInitials(name)}
@@ -97,7 +115,7 @@ export function Avatar({ src, name, size = 'md', className }: AvatarProps) {
       alt={name}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className={cn('shrink-0 rounded-full object-cover border border-border', sizeClass, className)}
+      className={cn('shrink-0 rounded-full object-cover border border-border bg-secondary', sizeClass, className)}
     />
   );
 }
@@ -109,6 +127,10 @@ interface SafeImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 export function SafeImage({ fallbackTitle, className, alt, src, ...props }: SafeImageProps) {
   const [failed, setFailed] = React.useState(false);
 
+  React.useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   if (!src || failed) {
     return (
       <div
@@ -119,7 +141,7 @@ export function SafeImage({ fallbackTitle, className, alt, src, ...props }: Safe
         role="img"
         aria-label={alt ?? fallbackTitle}
       >
-        <ImageOff className="h-6 w-6 opacity-60" />
+        <ImageOff className="h-5 w-5 opacity-55" aria-hidden="true" />
         <span className="text-xs font-medium">{fallbackTitle}</span>
       </div>
     );

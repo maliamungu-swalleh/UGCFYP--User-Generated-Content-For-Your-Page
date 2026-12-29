@@ -24,6 +24,12 @@ const ROUTE_META: Record<Exclude<PublicRouteKey, 'profile'>, PageMeta> = {
       'Search and filter public Creative and Business profiles across Creators, Musicians, Brands, Agencies, and Record Labels on UGCFYP.',
     path: '/explore',
   },
+  yellow_pages: {
+    title: 'Yellow Pages Directory — Creators & Businesses | UGCFYP',
+    description:
+      'Browse the categorized UGCFYP Yellow Pages directory by industry, A–Z index, location, and language across Creators, Musicians, Brands, Agencies, and Record Labels.',
+    path: '/yellow-pages',
+  },
   about: {
     title: 'About UGCFYP — Mission, Vision & Values',
     description:
@@ -132,8 +138,8 @@ const ROUTE_META: Record<Exclude<PublicRouteKey, 'profile'>, PageMeta> = {
     path: '/onboarding',
   },
   account: {
-    title: 'Account & Security — UGCFYP',
-    description: 'Private control panel for profile settings, security, capabilities, and Google sign-in.',
+    title: 'User Control Panel — UGCFYP',
+    description: 'Private control panel for managing your public profile, account settings, security, notifications, privacy, and preferences.',
     path: '/account',
   },
   not_found: {

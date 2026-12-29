@@ -2,6 +2,7 @@ import * as React from 'react';
 import { ChevronDown, Menu, Moon, Palette, Sun, X } from 'lucide-react';
 import type { ProfileFamily, ProfileSubtype, PublicRouteKey } from '@/src/types/discovery';
 import { BrandMark } from '@/src/components/shared/BrandMark';
+import { Avatar } from '@/src/components/ui/controls';
 import { Button } from '@/src/components/ui/button';
 import { cn } from '@/src/lib/utils';
 import type { EntryMode } from '@/src/components/shared/EntryNoticeModal';
@@ -10,6 +11,7 @@ interface PublicHeaderProps {
   activeRoute: PublicRouteKey;
   theme: 'light' | 'dark';
   sessionUserName?: string | null;
+  sessionAvatarUrl?: string;
   onSignOut?: () => void;
   onToggleTheme: () => void;
   onOpenAppearance: () => void;
@@ -28,6 +30,7 @@ export function PublicHeader({
   activeRoute,
   theme,
   sessionUserName,
+  sessionAvatarUrl,
   onSignOut,
   onToggleTheme,
   onOpenAppearance,
@@ -166,12 +169,15 @@ export function PublicHeader({
           </button>
 
           {/* Zone 2: Primary Desktop Navigation */}
-          <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-5">
+          <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-4">
             <button type="button" onClick={() => navigate('home')} className={linkClass(activeRoute === 'home')} aria-current={activeRoute === 'home' ? 'page' : undefined}>
               Home
             </button>
             <button type="button" onClick={() => navigate('explore')} className={linkClass(activeRoute === 'explore' || activeRoute === 'profile')} aria-current={activeRoute === 'explore' ? 'page' : undefined}>
               Explore
+            </button>
+            <button type="button" onClick={() => navigate('yellow_pages')} className={linkClass(activeRoute === 'yellow_pages')} aria-current={activeRoute === 'yellow_pages' ? 'page' : undefined}>
+              Yellow Pages
             </button>
 
             {/* For Creatives Dropdown */}
@@ -256,10 +262,13 @@ export function PublicHeader({
             </button>
           </nav>
 
-          {/* Compact Laptop/Tablet quick links */}
-          <nav aria-label="Compact navigation" className="hidden md:flex xl:hidden items-center gap-5">
+          {/* Compact Laptop quick links (tablets < lg use the drawer button) */}
+          <nav aria-label="Compact navigation" className="hidden lg:flex xl:hidden items-center gap-4">
             <button type="button" onClick={() => navigate('explore')} className={linkClass(activeRoute === 'explore' || activeRoute === 'profile')}>
               Explore
+            </button>
+            <button type="button" onClick={() => navigate('yellow_pages')} className={linkClass(activeRoute === 'yellow_pages')}>
+              Yellow Pages
             </button>
             <button type="button" onClick={() => navigate('for_creatives')} className={linkClass(activeRoute === 'for_creatives')}>
               Creatives
@@ -293,13 +302,15 @@ export function PublicHeader({
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
             {sessionUserName ? (
-              <Button
-                size="sm"
+              <button
+                type="button"
                 onClick={() => navigate('account')}
-                className="hidden sm:inline-flex whitespace-nowrap shrink-0"
+                className="theme-control hidden sm:inline-flex min-h-[40px] items-center gap-2 border border-border bg-card pl-1.5 pr-3 text-sm font-semibold text-foreground hover:bg-secondary transition-all duration-150 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                aria-label={`Open account for ${sessionUserName}`}
               >
-                Account
-              </Button>
+                <Avatar src={sessionAvatarUrl} name={sessionUserName} size={32} />
+                <span className="max-w-[120px] truncate">{sessionUserName}</span>
+              </button>
             ) : (
               <>
                 <button
@@ -355,6 +366,7 @@ export function PublicHeader({
                   [
                     ['home', 'Home'],
                     ['explore', 'Explore'],
+                    ['yellow_pages', 'Yellow Pages'],
                     ['for_creatives', 'For Creatives'],
                     ['for_businesses', 'For Businesses'],
                     ['how_it_works', 'How It Works'],
@@ -431,12 +443,17 @@ export function PublicHeader({
             <div className="border-t border-border p-4 flex flex-col gap-2">
               {sessionUserName ? (
                 <>
-                  <Button
-                    className="w-full h-11"
+                  <button
+                    type="button"
                     onClick={() => navigate('account')}
+                    className="flex w-full min-h-[52px] items-center gap-3 rounded-xl border border-border bg-secondary/40 px-3 py-2 text-left hover:bg-secondary transition-colors cursor-pointer"
                   >
-                    Account ({sessionUserName})
-                  </Button>
+                    <Avatar src={sessionAvatarUrl} name={sessionUserName} size={32} />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-foreground">{sessionUserName}</p>
+                      <p className="text-xs text-muted-foreground">Account settings</p>
+                    </div>
+                  </button>
                   <Button
                     variant="outline"
                     className="w-full h-11"

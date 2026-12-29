@@ -10,6 +10,7 @@ interface PublicLayoutProps {
   activeRoute: PublicRouteKey;
   theme: 'light' | 'dark';
   sessionUserName?: string | null;
+  sessionAvatarUrl?: string;
   onSignOut?: () => void;
   onToggleTheme: () => void;
   onOpenAppearance: () => void;
@@ -23,6 +24,7 @@ export function PublicLayout({
   activeRoute,
   theme,
   sessionUserName,
+  sessionAvatarUrl,
   onSignOut,
   onToggleTheme,
   onOpenAppearance,
@@ -44,6 +46,7 @@ export function PublicLayout({
         activeRoute={activeRoute}
         theme={theme}
         sessionUserName={sessionUserName}
+        sessionAvatarUrl={sessionAvatarUrl}
         onSignOut={onSignOut}
         onToggleTheme={onToggleTheme}
         onOpenAppearance={onOpenAppearance}

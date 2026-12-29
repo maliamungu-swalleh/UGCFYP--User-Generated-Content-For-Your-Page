@@ -8,6 +8,7 @@
 export type PublicRouteKey =
   | 'home'
   | 'explore'
+  | 'yellow_pages'
   | 'profile'
   | 'about'
   | 'how_it_works'
@@ -30,6 +31,25 @@ export type PublicRouteKey =
   | 'onboarding'
   | 'account'
   | 'not_found';
+
+export type UcpSection =
+  | 'overview'
+  | 'profile'
+  | 'settings'
+  | 'modes'
+  | 'wallet'
+  | 'campaigns'
+  | 'studio'
+  | 'bookings'
+  | 'marketplace'
+  | 'membership'
+  | 'trust'
+  | 'academy'
+  | 'security'
+  | 'notifications'
+  | 'privacy'
+  | 'preferences'
+  | 'help';
 
 export type ProfileFamily = 'creative' | 'business';
 
@@ -111,7 +131,7 @@ export interface PublicProfile {
   updatedAt: string;
 }
 
-export type ProfileSortOption = 'recent' | 'name_asc' | 'name_desc';
+export type ProfileSortOption = 'recent' | 'name_asc' | 'name_desc' | 'showcase_desc';
 
 export interface ExploreFilters {
   query: string;

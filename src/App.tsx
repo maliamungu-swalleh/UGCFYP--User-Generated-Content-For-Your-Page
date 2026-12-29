@@ -5,48 +5,52 @@ import type {
   ProfileFamily,
   ProfileSubtype,
   PublicRouteKey,
+  UcpSection,
 } from '@/src/types/discovery';
-import { PUBLIC_PROFILES } from '@/src/data/profiles';
-import { DEFAULT_EXPLORE_FILTERS } from '@/src/lib/discovery';
+import { PUBLIC_PROFILES } from '@/src/features/discovery/data/profiles';
+import { DEFAULT_EXPLORE_FILTERS } from '@/src/features/discovery/lib/discovery';
 import { navigateToRoute, readCurrentRoute } from '@/src/lib/router';
 import { applyRouteSeo } from '@/src/lib/seo';
 import { PublicLayout } from '@/src/components/layout/PublicLayout';
 import { EntryNoticeModal, type EntryMode } from '@/src/components/shared/EntryNoticeModal';
 import { ThemePresetModal, type ThemePreset } from '@/src/components/shared/ThemePresetModal';
-import { HomePage } from '@/src/pages/HomePage';
-import { ExplorePage } from '@/src/pages/ExplorePage';
-import { ProfileDetailPage } from '@/src/pages/ProfileDetailPage';
-import { AboutPage } from '@/src/pages/AboutPage';
-import { HowItWorksPage } from '@/src/pages/HowItWorksPage';
-import { FeaturesPage } from '@/src/pages/FeaturesPage';
-import { ForCreativesPage } from '@/src/pages/ForCreativesPage';
-import { ForBusinessesPage } from '@/src/pages/ForBusinessesPage';
-import { PricingPage } from '@/src/pages/PricingPage';
-import { HelpCenterPage } from '@/src/pages/HelpCenterPage';
-import { ContactPage } from '@/src/pages/ContactPage';
-import { TermsPage } from '@/src/pages/TermsPage';
-import { PrivacyPage } from '@/src/pages/PrivacyPage';
+import { HomePage } from '@/src/features/discovery/pages/HomePage';
+import { ExplorePage } from '@/src/features/discovery/pages/ExplorePage';
+import { YellowPagesPage } from '@/src/features/discovery/pages/YellowPagesPage';
+import { ProfileDetailPage } from '@/src/features/discovery/pages/ProfileDetailPage';
+import { useSavedProfiles } from '@/src/features/discovery/lib/bookmarks';
+import { AboutPage } from '@/src/features/discovery/pages/AboutPage';
+import { HowItWorksPage } from '@/src/features/discovery/pages/HowItWorksPage';
+import { FeaturesPage } from '@/src/features/discovery/pages/FeaturesPage';
+import { ForCreativesPage } from '@/src/features/discovery/pages/ForCreativesPage';
+import { ForBusinessesPage } from '@/src/features/discovery/pages/ForBusinessesPage';
+import { PricingPage } from '@/src/features/discovery/pages/PricingPage';
+import { HelpCenterPage } from '@/src/features/discovery/pages/HelpCenterPage';
+import { ContactPage } from '@/src/features/discovery/pages/ContactPage';
+import { TermsPage } from '@/src/features/discovery/pages/TermsPage';
+import { PrivacyPage } from '@/src/features/discovery/pages/PrivacyPage';
 import { toast } from 'sonner';
 import {
   createInitialSession,
   findAccountByEmail,
   loadStoredSession,
-  removeAccountRecord,
   saveStoredSession,
   type MockAccountSession,
-} from '@/src/lib/authSession';
-import type { GoogleAccountSelection } from '@/src/components/auth/GoogleAccountPickerModal';
-import type { ResetLinkState, VerificationResultKind } from '@/src/lib/stage3Auth';
-import { RegistrationPage } from '@/src/pages/RegistrationPage';
-import { LoginPage } from '@/src/pages/LoginPage';
-import { VerifyEmailPage } from '@/src/pages/VerifyEmailPage';
-import { EmailVerificationResultPage } from '@/src/pages/EmailVerificationResultPage';
-import { ForgotPasswordPage } from '@/src/pages/ForgotPasswordPage';
-import { ResetPasswordPage } from '@/src/pages/ResetPasswordPage';
-import { TwoFactorPage } from '@/src/pages/TwoFactorPage';
-import { OnboardingPage } from '@/src/pages/OnboardingPage';
-import { AccountPage } from '@/src/pages/AccountPage';
-import { NotFoundPage } from '@/src/pages/NotFoundPage';
+  type ThemePreference,
+} from '@/src/features/auth/lib/authSession';
+import type { GoogleAccountSelection } from '@/src/features/auth/components/GoogleAccountPickerModal';
+import type { ResetLinkState, VerificationResultKind } from '@/src/features/auth/lib/stage3Auth';
+import { RegistrationPage } from '@/src/features/auth/pages/RegistrationPage';
+import { LoginPage } from '@/src/features/auth/pages/LoginPage';
+import { VerifyEmailPage } from '@/src/features/auth/pages/VerifyEmailPage';
+import { EmailVerificationResultPage } from '@/src/features/auth/pages/EmailVerificationResultPage';
+import { ForgotPasswordPage } from '@/src/features/auth/pages/ForgotPasswordPage';
+import { ResetPasswordPage } from '@/src/features/auth/pages/ResetPasswordPage';
+import { TwoFactorPage } from '@/src/features/auth/pages/TwoFactorPage';
+import { OnboardingPage } from '@/src/features/onboarding/pages/OnboardingPage';
+import { UcpPage } from '@/src/features/ucp/pages/UcpPage';
+import { UcpUnauthenticatedState } from '@/src/features/ucp/components/UcpLayout';
+import { NotFoundPage } from '@/src/features/discovery/pages/NotFoundPage';
 
 const THEME_MODE_KEY = 'ugcfyp_theme_mode';
 const THEME_PRESET_KEY = 'ugcfyp_theme_preset';
@@ -57,10 +61,17 @@ const THEME_COLOR_MAP: Record<ThemePreset, { light: string; dark: string }> = {
   minimal: { light: '#f8fafc', dark: '#09090b' },
 };
 
-function readInitialTheme(): 'light' | 'dark' {
+function readInitialThemePreference(): ThemePreference {
   if (typeof window === 'undefined') return 'dark';
   const stored = window.localStorage.getItem(THEME_MODE_KEY);
-  return stored === 'light' ? 'light' : 'dark';
+  if (stored === 'light' || stored === 'dark' || stored === 'system') return stored;
+  return 'dark';
+}
+
+function resolveThemeMode(pref: ThemePreference): 'light' | 'dark' {
+  if (pref !== 'system') return pref;
+  if (typeof window === 'undefined' || !window.matchMedia) return 'dark';
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
 function readInitialPreset(): ThemePreset {
@@ -72,10 +83,13 @@ function readInitialPreset(): ThemePreset {
 
 export function App() {
   const [locationState, setLocationState] = React.useState(() => readCurrentRoute());
-  const [theme, setTheme] = React.useState<'light' | 'dark'>(() => readInitialTheme());
+  const [themePref, setThemePref] = React.useState<ThemePreference>(() => readInitialThemePreference());
+  const [theme, setTheme] = React.useState<'light' | 'dark'>(() => resolveThemeMode(readInitialThemePreference()));
   const [preset, setPreset] = React.useState<ThemePreset>(() => readInitialPreset());
   const [appearanceOpen, setAppearanceOpen] = React.useState(false);
   const [filters, setFilters] = React.useState<ExploreFilters>(DEFAULT_EXPLORE_FILTERS);
+  const [yellowCategory, setYellowCategory] = React.useState<string>('');
+  const { savedUsernames, toggleSaved } = useSavedProfiles();
   const [entryModal, setEntryModal] = React.useState<{ open: boolean; mode: EntryMode }>({
     open: false,
     mode: 'join',
@@ -119,6 +133,17 @@ export function App() {
     });
   }, []);
 
+  // Follow OS scheme changes when themePreference === 'system'
+  React.useEffect(() => {
+    setTheme(resolveThemeMode(themePref));
+    window.localStorage.setItem(THEME_MODE_KEY, themePref);
+    if (themePref !== 'system' || typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const onChange = () => setTheme(mq.matches ? 'light' : 'dark');
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [themePref]);
+
   // Sync light/dark class, theme preset attribute, and browser theme-color meta tag
   React.useEffect(() => {
     const root = document.documentElement;
@@ -128,7 +153,6 @@ export function App() {
     } else {
       root.classList.remove('dark');
     }
-    window.localStorage.setItem(THEME_MODE_KEY, theme);
     window.localStorage.setItem(THEME_PRESET_KEY, preset);
 
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -160,12 +184,56 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  const syncedProfileOverlay = React.useCallback(
+    (profile: (typeof PUBLIC_PROFILES)[number]) => {
+      if (!session || !session.onboardingComplete || !session.username) return profile;
+      const handle = session.username.replace(/^@/, '').toLowerCase();
+      if (profile.username.toLowerCase() !== handle) return profile;
+      return {
+        ...profile,
+        displayName: session.displayName || profile.displayName,
+        shortBio: session.bio || profile.shortBio,
+        biography: session.bio || profile.biography,
+        location: session.location || profile.location,
+        locationVisible: Boolean(session.location || profile.locationVisible),
+        website: session.website || profile.website,
+        languages: session.languages.length > 0 ? session.languages : profile.languages,
+        externalLinks:
+          session.externalLinks.length > 0 ? session.externalLinks : profile.externalLinks,
+        avatarUrl: session.avatarUrl,
+        bannerUrl: session.bannerUrl,
+      };
+    },
+    [session],
+  );
+
+  const publicProfiles = React.useMemo(() => {
+    if (!session || !session.onboardingComplete || !session.username) return PUBLIC_PROFILES;
+    const handle = session.username.replace(/^@/, '').toLowerCase();
+    return PUBLIC_PROFILES.flatMap((profile) => {
+      if (profile.username.toLowerCase() !== handle) return [profile];
+      if (!session.publicProfileVisible || !session.searchDiscoverable) return [];
+      return [syncedProfileOverlay(profile)];
+    });
+  }, [session, syncedProfileOverlay]);
+
   const activeProfile = React.useMemo(() => {
     if (locationState.route !== 'profile' || !locationState.username) return undefined;
-    return PUBLIC_PROFILES.find(
+    const raw = PUBLIC_PROFILES.find(
       (profile) => profile.username.toLowerCase() === locationState.username!.toLowerCase(),
     );
-  }, [locationState.route, locationState.username]);
+    if (!raw) return undefined;
+    if (
+      session &&
+      session.onboardingComplete &&
+      session.username &&
+      session.username.replace(/^@/, '').toLowerCase() === raw.username.toLowerCase() &&
+      !session.publicProfileVisible
+    ) {
+      return undefined;
+    }
+    return syncedProfileOverlay(raw);
+  }, [locationState.route, locationState.username, session, syncedProfileOverlay]);
 
   // Keep SEO metadata, canonical URL, OpenGraph, and JSON-LD in sync
   React.useEffect(() => {
@@ -175,11 +243,22 @@ export function App() {
     );
   }, [locationState.route, activeProfile]);
 
-  const handleNavigate = React.useCallback((route: PublicRouteKey, username?: string, search = '') => {
-    navigateToRoute(route, username, false, search);
-    setLocationState({ route, username });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const handleNavigate = React.useCallback(
+    (route: PublicRouteKey, username?: string, search = '', ucpSection?: UcpSection) => {
+      const nextSection = route === 'account' ? ucpSection ?? 'overview' : undefined;
+      navigateToRoute(route, username, false, search, nextSection);
+      setLocationState({ route, username, ucpSection: nextSection });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [],
+  );
+
+  const handleSelectUcpSection = React.useCallback(
+    (section: UcpSection) => {
+      handleNavigate('account', undefined, '', section);
+    },
+    [handleNavigate],
+  );
 
   const handleViewProfile = React.useCallback(
     (username: string) => {
@@ -198,6 +277,24 @@ export function App() {
       handleNavigate('explore');
     },
     [handleNavigate],
+  );
+
+  const handleOpenYellowPages = React.useCallback(
+    (category = '') => {
+      setYellowCategory(category);
+      handleNavigate('yellow_pages');
+    },
+    [handleNavigate],
+  );
+
+  const handleToggleSaveProfile = React.useCallback(
+    (username: string) => {
+      const added = toggleSaved(username);
+      toast.success(
+        added ? `Saved @${username} to your shortlist.` : `Removed @${username} from saved.`,
+      );
+    },
+    [toggleSaved],
   );
 
   const handleFiltersChange = React.useCallback((patch: Partial<ExploreFilters>) => {
@@ -326,18 +423,37 @@ export function App() {
           <HomePage
             onNavigate={(r) => handleNavigate(r)}
             onExplorePreset={handleExplorePreset}
+            onOpenYellowPages={handleOpenYellowPages}
             onViewProfile={handleViewProfile}
             onOpenEntry={handleOpenEntry}
+            savedUsernames={savedUsernames}
+            onToggleSave={handleToggleSaveProfile}
           />
         );
       case 'explore':
         return (
           <ExplorePage
+            profiles={publicProfiles}
             filters={filters}
+            savedUsernames={savedUsernames}
+            onToggleSave={handleToggleSaveProfile}
             onFiltersChange={handleFiltersChange}
             onClearFilters={handleClearFilters}
             onViewProfile={handleViewProfile}
+            onOpenYellowPages={handleOpenYellowPages}
             onRegister={() => handleNavigate('register')}
+          />
+        );
+      case 'yellow_pages':
+        return (
+          <YellowPagesPage
+            profiles={publicProfiles}
+            initialCategory={yellowCategory}
+            isAuthenticated={Boolean(session)}
+            savedUsernames={savedUsernames}
+            onToggleSave={handleToggleSaveProfile}
+            onViewProfile={handleViewProfile}
+            onNavigate={(r) => handleNavigate(r)}
           />
         );
       case 'profile':
@@ -352,6 +468,9 @@ export function App() {
         return (
           <ProfileDetailPage
             profile={activeProfile}
+            saved={savedUsernames.includes(activeProfile.username.toLowerCase())}
+            savedUsernames={savedUsernames}
+            onToggleSave={handleToggleSaveProfile}
             onBackToExplore={() => handleNavigate('explore')}
             onViewProfile={handleViewProfile}
           />
@@ -373,6 +492,8 @@ export function App() {
             onNavigate={(r) => handleNavigate(r)}
             onExplorePreset={handleExplorePreset}
             onViewProfile={handleViewProfile}
+            savedUsernames={savedUsernames}
+            onToggleSave={handleToggleSaveProfile}
           />
         );
       case 'for_businesses':
@@ -381,6 +502,8 @@ export function App() {
             onNavigate={(r) => handleNavigate(r)}
             onExplorePreset={handleExplorePreset}
             onViewProfile={handleViewProfile}
+            savedUsernames={savedUsernames}
+            onToggleSave={handleToggleSaveProfile}
           />
         );
       case 'pricing':
@@ -393,7 +516,7 @@ export function App() {
       case 'help':
         return <HelpCenterPage onNavigate={(r) => handleNavigate(r)} />;
       case 'contact':
-        return <ContactPage />;
+        return <ContactPage onNavigate={(r) => handleNavigate(r)} />;
       case 'terms':
         return <TermsPage />;
       case 'privacy':
@@ -524,30 +647,7 @@ export function App() {
           />
         );
       case 'account':
-        if (!session) {
-          return (
-            <LoginPage
-              onNavigate={(r) => handleNavigate(r)}
-              onCheckAccountFlags={handleCheckAccountFlags}
-              onCompleteSignIn={handleCompleteSignIn}
-              onRequireTwoFactor={(email) => setPending2FAEmail(email)}
-              onRequireVerification={(email) => setPendingVerifyEmail(email)}
-              onGoogleLogin={(account) => handleGoogleAuth(account, 'login')}
-            />
-          );
-        }
-        return (
-          <AccountPage
-            session={session}
-            onUpdateSession={updateSession}
-            onSignOut={handleSignOut}
-            onDeleteAccount={() => {
-              removeAccountRecord(session.email);
-              persistSession(null);
-            }}
-            onNavigate={(r) => handleNavigate(r)}
-          />
-        );
+        return <UcpUnauthenticatedState onNavigate={(r) => handleNavigate(r)} />;
       case 'not_found':
       default:
         return (
@@ -559,21 +659,45 @@ export function App() {
     }
   };
 
+  const toggleThemeMode = () => {
+    setThemePref((prev) => {
+      const resolved = resolveThemeMode(prev);
+      return resolved === 'dark' ? 'light' : 'dark';
+    });
+  };
+
+  const isAuthenticatedUcp = locationState.route === 'account' && Boolean(session);
+
   return (
     <>
-      <PublicLayout
-        activeRoute={locationState.route}
-        theme={theme}
-        sessionUserName={session ? session.displayName || 'Account' : null}
-        onSignOut={handleSignOut}
-        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-        onOpenAppearance={() => setAppearanceOpen(true)}
-        onNavigate={(r) => handleNavigate(r)}
-        onExplorePreset={handleExplorePreset}
-        onOpenEntry={handleOpenEntry}
-      >
-        {renderPage()}
-      </PublicLayout>
+      {isAuthenticatedUcp && session ? (
+        <UcpPage
+          session={session}
+          activeSection={locationState.ucpSection ?? 'overview'}
+          theme={theme}
+          onToggleTheme={toggleThemeMode}
+          onThemePreferenceChange={setThemePref}
+          onSelectSection={handleSelectUcpSection}
+          onUpdateSession={updateSession}
+          onNavigatePublic={(r, u) => handleNavigate(r, u)}
+          onSignOut={handleSignOut}
+        />
+      ) : (
+        <PublicLayout
+          activeRoute={locationState.route}
+          theme={theme}
+          sessionUserName={session ? session.displayName || 'Account' : null}
+          sessionAvatarUrl={session?.avatarUrl}
+          onSignOut={handleSignOut}
+          onToggleTheme={toggleThemeMode}
+          onOpenAppearance={() => setAppearanceOpen(true)}
+          onNavigate={(r) => handleNavigate(r)}
+          onExplorePreset={handleExplorePreset}
+          onOpenEntry={handleOpenEntry}
+        >
+          {renderPage()}
+        </PublicLayout>
+      )}
 
       <ThemePresetModal
         open={appearanceOpen}
@@ -581,7 +705,7 @@ export function App() {
         preset={preset}
         onPresetChange={setPreset}
         theme={theme}
-        onThemeChange={setTheme}
+        onThemeChange={(next) => setThemePref(next)}
       />
 
       <EntryNoticeModal
