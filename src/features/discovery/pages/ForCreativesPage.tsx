@@ -61,8 +61,8 @@ export function ForCreativesPage({
                 <span>Explore Creative Profiles</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <Button size="lg" variant="outline" onClick={() => onNavigate('pricing')}>
-                See Free ($0) Plan
+              <Button size="lg" variant="outline" onClick={() => onNavigate('how_it_works')}>
+                How It Works
               </Button>
             </div>
           </div>

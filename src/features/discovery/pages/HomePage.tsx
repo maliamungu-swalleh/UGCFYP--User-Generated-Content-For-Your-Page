@@ -1,8 +1,8 @@
 import * as React from 'react';
-import { ArrowRight, BookOpen, Check, ChevronDown, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown, ShieldCheck } from 'lucide-react';
 import type { ProfileFamily, ProfileSubtype, PublicRouteKey } from '@/src/types/discovery';
 import { buildCategoryIndex, FAMILY_LABELS, PUBLIC_PROFILES, STAGE1_ASSETS } from '@/src/features/discovery/data/profiles';
-import { HOME_FAQS, PRICING_TIERS } from '@/src/features/discovery/data/siteContent';
+import { HOME_FAQS } from '@/src/features/discovery/data/siteContent';
 import { ProfileCard } from '@/src/features/discovery/components/ProfileCard';
 import { Button } from '@/src/components/ui/button';
 import { Card } from '@/src/components/ui/card';
@@ -23,16 +23,16 @@ interface HomePageProps {
 const KEY_METRICS = [
   { value: '5', label: 'Profile subtypes', detail: 'Creator, Musician, Brand, Agency & Label' },
   { value: '2', label: 'Unified families', detail: 'Creative and Business under one directory' },
-  { value: '$0', label: 'Free tier forever', detail: 'Open earning paths with zero paywall' },
+  { value: '1', label: 'Canonical identity', detail: 'One UUID and handle across every mode' },
   { value: '4', label: 'Wallet currencies', detail: 'USD, UGX, KES, and NGN supported' },
 ];
 
 const BENTO_CAPABILITIES = [
   {
     index: '01',
-    title: 'Structured Public Discovery & Yellow Pages',
+    title: 'Structured Public Discovery & UGCFYP Listings',
     detail:
-      'Search completed profiles by craft, niche, music genre, language, and location — or browse an A–Z categorized Yellow Pages directory without social-feed clutter.',
+      'Search completed profiles by craft, niche, music genre, language, and location — or browse A–Z categorized UGCFYP Listings without social-feed clutter.',
     span: 'lg:col-span-2',
   },
   {
@@ -95,7 +95,7 @@ export function HomePage({
               </h1>
               <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
                 Connect Creators, Musicians, Brands, Agencies, and Record Labels through structured
-                public profiles, transparent pricing, escrowed campaigns, and privacy-first discovery.
+                public profiles, escrowed campaigns, bookings, and privacy-first discovery.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Button size="lg" onClick={() => onNavigate('explore')}>
@@ -270,13 +270,13 @@ export function HomePage({
             ))}
           </div>
 
-          {/* Yellow Pages Directory Index */}
+          {/* UGCFYP Listings Index */}
           <div className="border-t border-border pt-10 space-y-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-warning">
                   <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Yellow Pages Directory</span>
+                  <span>UGCFYP Listings</span>
                 </div>
                 <h3 className="font-display text-2xl font-bold text-foreground">
                   Browse listings by category
@@ -288,7 +288,7 @@ export function HomePage({
                 onClick={() => (onOpenYellowPages ? onOpenYellowPages() : onNavigate('yellow_pages'))}
                 className="self-start sm:self-auto"
               >
-                <span>Open Yellow Pages</span>
+                <span>Open UGCFYP Listings</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
@@ -437,78 +437,14 @@ export function HomePage({
         </Card>
       </section>
 
-      {/* 7. Pricing Preview */}
-      <section className="border-t border-border bg-card">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 space-y-10">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl space-y-2">
-              <h2 className="font-display text-3xl font-extrabold tracking-tight text-foreground">
-                Simple, honest pricing
-              </h2>
-              <p className="text-base text-muted-foreground">
-                Earning opportunities on UGCFYP are never restricted to paid Membership.
-              </p>
-            </div>
-            <Button variant="outline" onClick={() => onNavigate('pricing')} className="self-start sm:self-auto">
-              Full pricing &amp; commission table
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {PRICING_TIERS.map((tier) => (
-              <Card
-                key={tier.id}
-                className={cn(
-                  'flex flex-col p-6 rounded-xl space-y-4',
-                  tier.highlighted && 'border-primary ring-1 ring-primary/20',
-                )}
-              >
-                <div className="space-y-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-sm font-semibold text-foreground">{tier.name}</p>
-                    {tier.id === 'annual' && (
-                      <span className="text-xs font-semibold text-positive">Save $30/yr</span>
-                    )}
-                  </div>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="font-display text-4xl font-extrabold tabular-nums text-foreground">
-                      {tier.price}
-                    </span>
-                    <span className="text-sm text-muted-foreground">/ {tier.cadence}</span>
-                  </div>
-                </div>
-                <p className="text-sm leading-relaxed text-muted-foreground">{tier.summary}</p>
-                <ul className="space-y-2 border-t border-border pt-4 text-sm text-foreground/90">
-                  {tier.features.slice(0, 3).map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-positive" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-auto pt-2">
-                  <Button
-                    variant={tier.highlighted ? 'default' : 'outline'}
-                    className="w-full"
-                    onClick={() => onOpenEntry('join')}
-                  >
-                    {tier.id === 'free' ? 'Start Free' : `Choose ${tier.cadence === 'monthly' ? 'Monthly' : 'Annual'}`}
-                  </Button>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 8. FAQ */}
+      {/* 7. FAQ */}
       <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 space-y-8">
         <div className="text-center space-y-2">
           <h2 className="font-display text-3xl font-extrabold tracking-tight text-foreground">
             Frequently asked questions
           </h2>
           <p className="text-base text-muted-foreground">
-            Clear answers about public discovery, profile types, pricing, and privacy.
+            Clear answers about public discovery, profile types, account access, and privacy.
           </p>
         </div>
 

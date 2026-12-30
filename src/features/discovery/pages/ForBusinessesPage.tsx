@@ -185,8 +185,8 @@ export function ForBusinessesPage({
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button variant="outline" onClick={() => onNavigate('pricing')}>
-              Compare Plans
+            <Button variant="outline" onClick={() => onNavigate('yellow_pages')}>
+              Browse Directory
             </Button>
             <Button onClick={() => onNavigate('contact')}>
               <span>Contact UGCFYP</span>

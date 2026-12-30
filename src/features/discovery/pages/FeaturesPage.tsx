@@ -40,7 +40,7 @@ export function FeaturesPage({ onNavigate }: FeaturesPageProps) {
               Thoughtful structure across discovery, workflows, and finance.
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
-              From structured public discovery and A–Z Yellow Pages indexing to independent Wallet
+              From structured public discovery and A–Z UGCFYP Listings indexing to independent Wallet
               accounting, Campaigns, Bookings, and Marketplace tools — every capability fits cleanly
               under one account.
             </p>
@@ -49,8 +49,8 @@ export function FeaturesPage({ onNavigate }: FeaturesPageProps) {
                 <span>Explore Public Profiles</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <Button size="lg" variant="outline" onClick={() => onNavigate('pricing')}>
-                View Pricing
+              <Button size="lg" variant="outline" onClick={() => onNavigate('how_it_works')}>
+                How It Works
               </Button>
             </div>
           </div>
@@ -134,13 +134,13 @@ export function FeaturesPage({ onNavigate }: FeaturesPageProps) {
               See how these capabilities come together
             </h2>
             <p className="text-sm text-muted-foreground">
-              Browse sample profiles in Explore, scan listings in Yellow Pages, or compare plan
-              limits and transparent commissions.
+              Browse sample profiles in Explore, scan UGCFYP Listings, or explore how every role
+              fits under one account.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
             <Button variant="outline" onClick={() => onNavigate('yellow_pages')}>
-              Open Yellow Pages
+              Open UGCFYP Listings
             </Button>
             <Button onClick={() => onNavigate('explore')}>
               <span>Explore Profiles</span>

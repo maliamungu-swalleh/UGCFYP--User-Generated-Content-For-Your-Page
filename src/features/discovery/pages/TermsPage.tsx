@@ -42,11 +42,11 @@ export function TermsPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-display text-xl font-bold text-foreground">4. Pricing Transparency</h2>
+          <h2 className="font-display text-xl font-bold text-foreground">4. Account Access &amp; Optional Membership</h2>
           <p>
-            Published platform plans reflect Free ($0) and optional Membership ($15 monthly or $150
-            annually). Core earning opportunities remain accessible without a paid subscription
-            requirement.
+            Core earning opportunities remain accessible without a paid subscription requirement.
+            Details for optional Membership features and billing are available privately inside an
+            authenticated account.
           </p>
         </section>
 

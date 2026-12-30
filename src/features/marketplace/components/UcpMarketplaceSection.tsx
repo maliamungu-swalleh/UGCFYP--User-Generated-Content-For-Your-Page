@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {
+  Briefcase,
   Calendar,
   Handshake,
   Heart,
@@ -9,6 +10,7 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { ServicesWorkbench } from '@/src/features/marketplace/components/ServicesWorkbench';
 import {
   MIN_TRANSACTION_AMOUNTS,
   formatMoney,
@@ -26,7 +28,7 @@ import { Card } from '@/src/components/ui/card';
 import { Input, Label } from '@/src/components/ui/input';
 import { cn } from '@/src/lib/utils';
 
-type MarketTab = 'licensing' | 'commerce' | 'events' | 'adspace' | 'tips' | 'partnerships';
+type MarketTab = 'services' | 'licensing' | 'commerce' | 'events' | 'adspace' | 'tips' | 'partnerships';
 
 interface UcpMarketplaceSectionProps {
   state: PlatformDomainsState;
@@ -34,6 +36,7 @@ interface UcpMarketplaceSectionProps {
 }
 
 const MARKET_TABS: Array<{ id: MarketTab; label: string; rate?: string; icon: React.ComponentType<{ className?: string }> }> = [
+  { id: 'services', label: 'Services', rate: '10%', icon: Briefcase },
   { id: 'licensing', label: 'Licensing', rate: '20%', icon: Scale },
   { id: 'commerce', label: 'Commerce', rate: '10%', icon: ShoppingBag },
   { id: 'events', label: 'Events', rate: '10%', icon: Calendar },
@@ -51,7 +54,7 @@ const PARTNERSHIP_NEXT: Record<PartnershipItem['status'], PartnershipItem['statu
 };
 
 export function UcpMarketplaceSection({ state, onUpdateState }: UcpMarketplaceSectionProps) {
-  const [tab, setTab] = React.useState<MarketTab>('licensing');
+  const [tab, setTab] = React.useState<MarketTab>('services');
 
   const [licTitle, setLicTitle] = React.useState('');
   const [licPrice, setLicPrice] = React.useState('200');
@@ -463,7 +466,7 @@ export function UcpMarketplaceSection({ state, onUpdateState }: UcpMarketplaceSe
           Marketplace Domains
         </h1>
         <p className="text-sm text-muted-foreground">
-          Licensing (20%), Commerce (10%), Events (10%), AdSpace (20%), Tips (10%), and Partnerships
+          Services (10%), Licensing (20%), Commerce (10%), Events (10%), AdSpace (20%), Tips (10%), and Partnerships
           — each posting locked commission legs to your unified Wallet ledger in preview mode.
         </p>
       </header>
@@ -488,6 +491,9 @@ export function UcpMarketplaceSection({ state, onUpdateState }: UcpMarketplaceSe
           </button>
         ))}
       </div>
+
+      {/* SERVICES */}
+      {tab === 'services' && <ServicesWorkbench onUpdatePlatformState={onUpdateState} />}
 
       {/* LICENSING */}
       {tab === 'licensing' && (

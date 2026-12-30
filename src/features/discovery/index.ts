@@ -4,7 +4,6 @@ export * from './pages/HowItWorksPage';
 export * from './pages/FeaturesPage';
 export * from './pages/ForCreativesPage';
 export * from './pages/ForBusinessesPage';
-export * from './pages/PricingPage';
 export * from './pages/HelpCenterPage';
 export * from './pages/ContactPage';
 export * from './pages/TermsPage';

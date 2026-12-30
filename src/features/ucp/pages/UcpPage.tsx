@@ -17,6 +17,16 @@ import { UcpPreferencesSection } from '@/src/features/ucp/components/UcpPreferen
 import { UcpHelpSupportSection } from '@/src/features/support/components/UcpHelpSupportSection';
 import { UcpAccountModesSection } from '@/src/features/account-modes/components/UcpAccountModesSection';
 import { UcpWalletSection } from '@/src/features/wallet/components/UcpWalletSection';
+import { UcpMonetizationSection } from '@/src/features/monetization/components/UcpMonetizationSection';
+import { UcpAffiliatesSection } from '@/src/features/affiliates/components/UcpAffiliatesSection';
+import { UcpMatchingSection } from '@/src/features/matching/components/UcpMatchingSection';
+import { UcpBrandPartnershipsSection } from '@/src/features/partnerships/components/UcpBrandPartnershipsSection';
+import { UcpContractsSection } from '@/src/features/contracts/components/UcpContractsSection';
+import { UcpWorkspacesSection } from '@/src/features/workspaces/components/UcpWorkspacesSection';
+import { UcpGlobalTalentSection } from '@/src/features/global-talent/components/UcpGlobalTalentSection';
+import { UcpAiToolsSection } from '@/src/features/ai-tools/components/UcpAiToolsSection';
+import { UcpSkillsSection } from '@/src/features/skills/components/UcpSkillsSection';
+import { UcpOpportunitiesSection } from '@/src/features/opportunities/components/UcpOpportunitiesSection';
 import { UcpCampaignsSection } from '@/src/features/campaigns/components/UcpCampaignsSection';
 import { UcpStudioSection } from '@/src/features/studio/components/UcpStudioSection';
 import { UcpBookingsSection } from '@/src/features/bookings/components/UcpBookingsSection';
@@ -75,6 +85,7 @@ export function UcpPage({
           <UcpPublicProfileSection
             session={session}
             onUpdateSession={onUpdateSession}
+            onSelectSection={onSelectSection}
           />
         );
       case 'settings':
@@ -83,6 +94,7 @@ export function UcpPage({
             session={session}
             onUpdateSession={onUpdateSession}
             onSelectSection={onSelectSection}
+            onSignOut={onSignOut}
           />
         );
       case 'modes':
@@ -100,6 +112,62 @@ export function UcpPage({
             onSelectSection={onSelectSection}
           />
         );
+      case 'monetization':
+        return (
+          <UcpMonetizationSection
+            session={session}
+            onUpdateSession={onUpdateSession}
+            onSelectSection={onSelectSection}
+            onNavigatePublic={onNavigatePublic}
+          />
+        );
+      case 'affiliates':
+        return <UcpAffiliatesSection onUpdatePlatformState={updatePlatformState} />;
+      case 'matching':
+        return (
+          <UcpMatchingSection
+            session={session}
+            platformState={platformState}
+            onSelectSection={onSelectSection}
+            onNavigatePublic={onNavigatePublic}
+          />
+        );
+      case 'partnerships':
+        return (
+          <UcpBrandPartnershipsSection
+            session={session}
+            platformState={platformState}
+            onNavigatePublic={onNavigatePublic}
+          />
+        );
+      case 'contracts':
+        return <UcpContractsSection session={session} />;
+      case 'workspaces':
+        return <UcpWorkspacesSection session={session} />;
+      case 'global_talent':
+        return (
+          <UcpGlobalTalentSection
+            session={session}
+            onSelectSection={onSelectSection}
+          />
+        );
+      case 'ai_tools':
+        return (
+          <UcpAiToolsSection
+            session={session}
+            onSelectSection={onSelectSection}
+          />
+        );
+      case 'skills':
+        return (
+          <UcpSkillsSection
+            session={session}
+            onUpdateSession={onUpdateSession}
+            onSelectSection={onSelectSection}
+          />
+        );
+      case 'opportunities':
+        return <UcpOpportunitiesSection session={session} />;
       case 'campaigns':
         return (
           <UcpCampaignsSection

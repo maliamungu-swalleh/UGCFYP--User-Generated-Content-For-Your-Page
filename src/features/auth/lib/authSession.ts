@@ -1,15 +1,107 @@
 import type {
+  AudienceInsights,
   BusinessSubtype,
   CreativeSubtype,
   ExternalPublicLink,
+  MonetizationEntry,
+  ProfileAppearance,
+  ProfileContact,
   ProfileFamily,
+  PortfolioItem,
   PublicProfile,
+  SocialConnection,
+  StorefrontItem,
 } from '@/src/types/discovery';
 import { STAGE1_ASSETS } from '@/src/features/discovery/data/profiles';
 import {
   createDefaultCapabilityState,
   type AccountCapabilityState,
 } from '@/src/features/account-modes/lib/accountModes';
+
+export interface MusicReleaseEntry {
+  id: string;
+  title: string;
+  year: string;
+  type: 'Single' | 'EP' | 'Album' | 'Stem Pack';
+  url: string;
+}
+
+export interface AgencyCaseStudy {
+  id: string;
+  title: string;
+  client: string;
+  summary: string;
+  url: string;
+}
+
+export interface LabelArtistHighlight {
+  id: string;
+  name: string;
+  genre: string;
+  releaseUrl: string;
+}
+
+export interface IndustryPublicProfile {
+  /** Shared Creative (Creator & Musician) */
+  creative?: {
+    availability: 'open' | 'limited' | 'booked';
+    rateRange: string;
+    showRate: boolean;
+    mediaKitUrl: string;
+    collaborators: string;
+    /** Creator subtype */
+    creatorFormats: string[];
+    studioNotes: string;
+    /** Musician subtype */
+    musicianRoles: string[];
+    proAffiliation: string;
+    stemClearanceOpen: boolean;
+    releases: MusicReleaseEntry[];
+  };
+  /** Brand */
+  brand?: {
+    foundedYear: string;
+    companySize: string;
+    campaignFocus: string[];
+    offerings: string[];
+    pressKitUrl: string;
+    collaborationCadence: string;
+    publicContactEmail: string;
+    inquiryUrl: string;
+  };
+  /** Agency */
+  agency?: {
+    foundedYear: string;
+    teamSize: string;
+    specialties: string[];
+    regionsServed: string;
+    clientRoster: string;
+    caseStudies: AgencyCaseStudy[];
+    publicContactEmail: string;
+    inquiryUrl: string;
+  };
+  /** Record Label */
+  record_label?: {
+    foundedYear: string;
+    rosterSize: string;
+    catalogFocus: string[];
+    demoPolicyUrl: string;
+    distributionPartners: string;
+    featuredArtists: LabelArtistHighlight[];
+    syncContactEmail: string;
+    inquiryUrl: string;
+  };
+  /** Shared public portfolio / showcase items */
+  portfolioItems?: PortfolioItem[];
+  /** Unified 12-group PublicProfile presentation config (public-safe only) */
+  appearance?: ProfileAppearance;
+  skills?: string[];
+  socialConnections?: SocialConnection[];
+  audienceInsights?: AudienceInsights;
+  contact?: ProfileContact;
+  storefront?: StorefrontItem[];
+  monetization?: MonetizationEntry[];
+}
 
 export type AuthProvider = 'password' | 'google' | 'passkey';
 
@@ -84,10 +176,15 @@ export interface MockAccountSession {
   uuid: string;
   email: string;
   emailVerified: boolean;
+  emailVerificationSentAt?: string;
+  privateFullName?: string;
+  privatePhone?: string;
+  passwordChangedAt?: string;
   authProvider: AuthProvider;
   googleConnected: boolean;
   googleEmail?: string;
   twoFactorEnabled: boolean;
+  twoFactorConfirmedAt?: string;
   recoveryCodes: string[];
   passkeys: PasskeyItem[];
   sessions: SessionItem[];
@@ -122,6 +219,8 @@ export interface MockAccountSession {
   recentSignIns: SignInActivityItem[];
   /** Stage 07 capability authorization state (strictly separate from identity fields) */
   capabilityState: AccountCapabilityState;
+  /** Industry-specific public profile fields unlocked by the active 1-to-1 upgraded mode */
+  industryProfile?: IndustryPublicProfile;
 }
 
 export const SESSION_STORAGE_KEY = 'ugcfyp_mock_auth_session';
@@ -239,14 +338,18 @@ export function createDefaultSignIns(provider: AuthProvider): SignInActivityItem
 }
 
 export function generateRecoveryCodes(): string[] {
-  return [
-    '8K3F-9M2P',
-    '4Q7T-2W5X',
-    '9N1B-6H8D',
-    '3C5R-7J4L',
-    '6V2M-8Z1K',
-    '5P9W-3F6Q',
-  ];
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const block = () =>
+    Array.from({ length: 4 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
+  return Array.from({ length: 8 }, () => `${block()}-${block()}`);
+}
+
+/** Generates a mock Base32 authenticator setup key held strictly in memory (never persisted). */
+export function generateTotpSetupKey(): string {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const group = () =>
+    Array.from({ length: 4 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
+  return `${group()} ${group()} ${group()} ${group()}`;
 }
 
 export function createInitialSession(opts: {
@@ -355,10 +458,15 @@ function hydrateSession(raw: Partial<MockAccountSession>): MockAccountSession {
     uuid: raw.uuid ?? '0195f3c8-8a7b-7000-8000-ugcfyp000001',
     email: raw.email ?? '',
     emailVerified: Boolean(raw.emailVerified),
+    emailVerificationSentAt: raw.emailVerificationSentAt,
+    privateFullName: raw.privateFullName ?? raw.displayName ?? '',
+    privatePhone: raw.privatePhone ?? '',
+    passwordChangedAt: raw.passwordChangedAt,
     authProvider: provider,
     googleConnected: Boolean(raw.googleConnected),
     googleEmail: raw.googleEmail,
     twoFactorEnabled: Boolean(raw.twoFactorEnabled),
+    twoFactorConfirmedAt: raw.twoFactorConfirmedAt,
     recoveryCodes: raw.recoveryCodes?.length ? raw.recoveryCodes : generateRecoveryCodes(),
     passkeys: Array.isArray(raw.passkeys) ? raw.passkeys : [],
     sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
@@ -411,6 +519,7 @@ function hydrateSession(raw: Partial<MockAccountSession>): MockAccountSession {
             applications: raw.capabilityState.applications,
           }
         : createDefaultCapabilityState(),
+    industryProfile: raw.industryProfile,
   };
 }
 
@@ -538,7 +647,27 @@ export function toPublicPreview(session: MockAccountSession): PublicProfile {
     languages: session.languages.length > 0 ? session.languages : ['English'],
     website: session.website,
     externalLinks: session.externalLinks ?? [],
-    portfolio: [],
+    portfolio: session.industryProfile?.portfolioItems ?? [],
+    appearance: session.industryProfile?.appearance,
+    skills: session.industryProfile?.skills,
+    socialConnections: session.industryProfile?.socialConnections,
+    audienceInsights: session.industryProfile?.audienceInsights,
+    verification: {
+      status: session.emailVerified
+        ? session.family === 'business'
+          ? 'business_verified'
+          : 'identity_verified'
+        : 'unverified',
+      label: session.emailVerified
+        ? session.family === 'business'
+          ? 'Verified Business'
+          : 'Verified Identity'
+        : 'Pending verification',
+      verifiedSince: session.emailVerified ? '2026' : undefined,
+    },
+    contact: session.industryProfile?.contact,
+    storefront: session.industryProfile?.storefront,
+    monetization: session.industryProfile?.monetization,
     isDemonstration: true,
     updatedAt: new Date().toISOString().slice(0, 10),
   };

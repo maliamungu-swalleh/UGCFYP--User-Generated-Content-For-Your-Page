@@ -25,10 +25,10 @@ const ROUTE_META: Record<Exclude<PublicRouteKey, 'profile'>, PageMeta> = {
     path: '/explore',
   },
   yellow_pages: {
-    title: 'Yellow Pages Directory — Creators & Businesses | UGCFYP',
+    title: 'UGCFYP Listings — Creators & Businesses | UGCFYP',
     description:
-      'Browse the categorized UGCFYP Yellow Pages directory by industry, A–Z index, location, and language across Creators, Musicians, Brands, Agencies, and Record Labels.',
-    path: '/yellow-pages',
+      'Browse categorized UGCFYP Listings by industry, A–Z index, location, and language across Creators, Musicians, Brands, Agencies, and Record Labels.',
+    path: '/listings',
   },
   about: {
     title: 'About UGCFYP — Mission, Vision & Values',
@@ -59,12 +59,6 @@ const ROUTE_META: Record<Exclude<PublicRouteKey, 'profile'>, PageMeta> = {
     description:
       'Find out how Brands, Agencies, and Record Labels discover creative talent and establish clear public business identities on UGCFYP.',
     path: '/for-businesses',
-  },
-  pricing: {
-    title: 'Pricing — Free & Membership Plans | UGCFYP',
-    description:
-      'Simple transparent pricing: Free ($0), Membership ($15/month), or Membership ($150/year). Earning opportunities are never gated behind paid membership.',
-    path: '/pricing',
   },
   help: {
     title: 'Help Center — Guides & FAQs | UGCFYP',

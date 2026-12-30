@@ -1,26 +1,49 @@
 import * as React from 'react';
-import { ExternalLink, Globe, Loader2, MapPin } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  Globe,
+  Loader2,
+  MapPin,
+} from 'lucide-react';
 import { toast } from 'sonner';
-import type { ExternalPublicLink } from '@/src/types/discovery';
+import type { ExternalPublicLink, UcpSection } from '@/src/types/discovery';
 import {
   appendActivity,
   toPublicPreview,
+  type IndustryPublicProfile,
   type MockAccountSession,
 } from '@/src/features/auth/lib/authSession';
+import {
+  ACCOUNT_MODE_DEFINITIONS,
+  getSubtypeLabel,
+} from '@/src/features/account-modes/lib/accountModes';
+import {
+  buildPublicProfileUrl,
+  checkHandleAvailability,
+} from '@/src/features/onboarding/lib/handleAvailability';
 import { ProfileCard } from '@/src/features/discovery/components/ProfileCard';
 import {
   AvatarBannerPicker,
   ExternalLinksEditor,
 } from '@/src/features/onboarding/components/ProfileEditorParts';
+import { IndustryProfileEditors } from '@/src/features/ucp/components/IndustryProfileEditors';
+import { PublicProfileDomainEditor } from '@/src/features/ucp/components/PublicProfileDomainEditor';
 import { AdaptiveModal } from '@/src/components/ui/adaptive-modal';
 import { Avatar, SafeImage, Switch } from '@/src/components/ui/controls';
 import { Button } from '@/src/components/ui/button';
 import { Card } from '@/src/components/ui/card';
 import { Input, Label, Textarea } from '@/src/components/ui/input';
+import { cn } from '@/src/lib/utils';
 
 interface UcpPublicProfileSectionProps {
   session: MockAccountSession;
   onUpdateSession: (patch: Partial<MockAccountSession>) => void;
+  onSelectSection?: (section: UcpSection) => void;
 }
 
 function parseCsvList(raw: string): string[] {
@@ -33,6 +56,7 @@ function parseCsvList(raw: string): string[] {
 export function UcpPublicProfileSection({
   session,
   onUpdateSession,
+  onSelectSection,
 }: UcpPublicProfileSectionProps) {
   const [username, setUsername] = React.useState(session.username);
   const [displayName, setDisplayName] = React.useState(session.displayName);
@@ -40,17 +64,37 @@ export function UcpPublicProfileSection({
   const [location, setLocation] = React.useState(session.location);
   const [website, setWebsite] = React.useState(session.website);
   const [languagesInput, setLanguagesInput] = React.useState(session.languages.join(', '));
+  const [categoriesInput, setCategoriesInput] = React.useState(session.categories.join(', '));
+  const [nichesInput, setNichesInput] = React.useState(session.niches.join(', '));
+  const [genresInput, setGenresInput] = React.useState(session.genres.join(', '));
   const [avatarUrl, setAvatarUrl] = React.useState(session.avatarUrl);
   const [bannerUrl, setBannerUrl] = React.useState(session.bannerUrl);
   const [externalLinks, setExternalLinks] = React.useState<ExternalPublicLink[]>(
     session.externalLinks ?? [],
   );
+  const [industryDraft, setIndustryDraft] = React.useState<IndustryPublicProfile>(
+    session.industryProfile ?? {},
+  );
   const [publicVisible, setPublicVisible] = React.useState(session.publicProfileVisible);
-  const [errors, setErrors] = React.useState<{ username?: string; displayName?: string; website?: string }>({});
+  const [searchDiscoverable, setSearchDiscoverable] = React.useState(session.searchDiscoverable);
+  const [copiedUrl, setCopiedUrl] = React.useState(false);
+  const [errors, setErrors] = React.useState<{
+    username?: string;
+    displayName?: string;
+    website?: string;
+  }>({});
   const [saving, setSaving] = React.useState(false);
   const [fullPreviewOpen, setFullPreviewOpen] = React.useState(false);
 
-  // Sync when account switches or external updates occur
+  const activeMode = session.capabilityState.activeProfessionalMode;
+  const activeSubtype = session.capabilityState.activeSubtype;
+  const activeModeLabel = activeMode
+    ? `${ACCOUNT_MODE_DEFINITIONS[activeMode].name}${
+        activeSubtype ? ` · ${getSubtypeLabel(activeSubtype)}` : ''
+      }`
+    : 'Personal (Default)';
+
+  // Sync when account switches
   React.useEffect(() => {
     setUsername(session.username);
     setDisplayName(session.displayName);
@@ -58,10 +102,15 @@ export function UcpPublicProfileSection({
     setLocation(session.location);
     setWebsite(session.website);
     setLanguagesInput(session.languages.join(', '));
+    setCategoriesInput(session.categories.join(', '));
+    setNichesInput(session.niches.join(', '));
+    setGenresInput(session.genres.join(', '));
     setAvatarUrl(session.avatarUrl);
     setBannerUrl(session.bannerUrl);
     setExternalLinks(session.externalLinks ?? []);
+    setIndustryDraft(session.industryProfile ?? {});
     setPublicVisible(session.publicProfileVisible);
+    setSearchDiscoverable(session.searchDiscoverable);
     setErrors({});
   }, [session.uuid]);
 
@@ -72,6 +121,10 @@ export function UcpPublicProfileSection({
   }, [session.avatarUrl, session.bannerUrl]);
 
   const parsedLanguages = parseCsvList(languagesInput);
+  const parsedCategories = parseCsvList(categoriesInput);
+  const parsedNiches = parseCsvList(nichesInput);
+  const parsedGenres = parseCsvList(genresInput);
+
   const isDirty =
     username !== session.username ||
     displayName !== session.displayName ||
@@ -79,8 +132,13 @@ export function UcpPublicProfileSection({
     location !== session.location ||
     website !== session.website ||
     parsedLanguages.join(', ') !== session.languages.join(', ') ||
+    parsedCategories.join(', ') !== session.categories.join(', ') ||
+    parsedNiches.join(', ') !== session.niches.join(', ') ||
+    parsedGenres.join(', ') !== session.genres.join(', ') ||
     JSON.stringify(externalLinks) !== JSON.stringify(session.externalLinks ?? []) ||
-    publicVisible !== session.publicProfileVisible;
+    JSON.stringify(industryDraft) !== JSON.stringify(session.industryProfile ?? {}) ||
+    publicVisible !== session.publicProfileVisible ||
+    searchDiscoverable !== session.searchDiscoverable;
 
   const draftPreviewSession: MockAccountSession = {
     ...session,
@@ -90,10 +148,15 @@ export function UcpPublicProfileSection({
     location,
     website,
     languages: parsedLanguages.length > 0 ? parsedLanguages : ['English'],
+    categories: parsedCategories,
+    niches: parsedNiches,
+    genres: parsedGenres,
     avatarUrl,
     bannerUrl,
     externalLinks,
+    industryProfile: industryDraft,
     publicProfileVisible: publicVisible,
+    searchDiscoverable,
   };
 
   const fullPreviewProfile = toPublicPreview(draftPreviewSession);
@@ -105,18 +168,39 @@ export function UcpPublicProfileSection({
     setLocation(session.location);
     setWebsite(session.website);
     setLanguagesInput(session.languages.join(', '));
+    setCategoriesInput(session.categories.join(', '));
+    setNichesInput(session.niches.join(', '));
+    setGenresInput(session.genres.join(', '));
     setExternalLinks(session.externalLinks ?? []);
+    setIndustryDraft(session.industryProfile ?? {});
     setPublicVisible(session.publicProfileVisible);
+    setSearchDiscoverable(session.searchDiscoverable);
     setErrors({});
+  };
+
+  const handleCheck = checkHandleAvailability(username, session.username);
+  const publicProfileUrl = buildPublicProfileUrl(handleCheck.normalized || session.username);
+
+  const handleCopyProfileUrl = async () => {
+    if (!publicProfileUrl) return;
+    try {
+      await navigator.clipboard.writeText(publicProfileUrl);
+      setCopiedUrl(true);
+      toast.success('Public profile URL copied.');
+      window.setTimeout(() => setCopiedUrl(false), 1800);
+    } catch {
+      toast.error('Could not copy URL to clipboard.');
+    }
   };
 
   const handleSave = async (event: React.FormEvent) => {
     event.preventDefault();
     const nextErrors: { username?: string; displayName?: string; website?: string } = {};
-    const cleanUser = username.trim().replace(/^@/, '').toLowerCase();
+    const check = checkHandleAvailability(username, session.username);
+    const cleanUser = check.normalized;
 
-    if (!cleanUser || !/^[a-z0-9][a-z0-9._-]{2,29}$/.test(cleanUser)) {
-      nextErrors.username = 'Use 3–30 lowercase letters, numbers, dots, underscores, or hyphens.';
+    if (!check.available) {
+      nextErrors.username = check.message;
     }
     if (!displayName.trim()) {
       nextErrors.displayName = 'Display name is required.';
@@ -129,7 +213,7 @@ export function UcpPublicProfileSection({
     if (Object.keys(nextErrors).length > 0) return;
 
     setSaving(true);
-    await new Promise((resolve) => window.setTimeout(resolve, 360));
+    await new Promise((resolve) => window.setTimeout(resolve, 340));
     setSaving(false);
 
     onUpdateSession({
@@ -139,15 +223,20 @@ export function UcpPublicProfileSection({
       location: location.trim(),
       website: website.trim(),
       languages: parsedLanguages.length > 0 ? parsedLanguages : ['English'],
+      categories: parsedCategories,
+      niches: parsedNiches,
+      genres: parsedGenres,
       avatarUrl,
       bannerUrl,
       externalLinks,
+      industryProfile: industryDraft,
       publicProfileVisible: publicVisible,
+      searchDiscoverable,
       onboardingComplete: true,
       recentActivity: appendActivity(
         session,
         'Public profile updated',
-        `Saved projection details for @${cleanUser}.`,
+        `Saved ${activeMode ? activeModeLabel : 'Personal'} public profile for @${cleanUser}.`,
       ),
     });
     toast.success('Public profile changes saved and synced.');
@@ -161,7 +250,7 @@ export function UcpPublicProfileSection({
             Public Profile
           </h1>
           <p className="text-sm text-muted-foreground">
-            Manage what guests see on your public UGCFYP profile, discovery cards, and previews.
+            Manage what guests see on your public UGCFYP profile and UGCFYP Listings card.
           </p>
         </div>
         {isDirty && (
@@ -171,167 +260,298 @@ export function UcpPublicProfileSection({
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
-        <Card className="xl:col-span-7 p-6 space-y-6">
-          <form onSubmit={(e) => void handleSave(e)} noValidate className="space-y-5">
-            <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-secondary/35 p-4">
-              <div className="space-y-0.5">
-                <p className="text-sm font-semibold text-foreground">Public profile visibility</p>
-                <p className="text-xs text-muted-foreground">
-                  {publicVisible
-                    ? 'Visible in public discovery when onboarding is complete.'
-                    : 'Hidden from public discovery cards until you turn visibility back on.'}
-                </p>
-              </div>
-              <Switch
-                id="ucp-public-visible"
-                label="Toggle public profile visibility"
-                checked={publicVisible}
-                onCheckedChange={setPublicVisible}
-              />
-            </div>
+      {/* Active Account Type Permission Bar (1-to-1 upgrade from Personal) */}
+      <Card className="p-4 sm:p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-0.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-muted-foreground">Active permission:</span>
+            <span
+              className={cn(
+                'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold',
+                activeMode
+                  ? 'border-primary/35 bg-primary/10 text-primary'
+                  : 'border-border bg-secondary text-foreground',
+              )}
+            >
+              {activeModeLabel}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {activeMode
+              ? 'Industry-specific fields below match your single 1-to-1 upgraded account type.'
+              : 'Everyone starts on Personal. Upgrade one-to-one via Account Settings to unlock Creative, Brand, Agency, or Record Label profile settings.'}
+          </p>
+        </div>
+        {onSelectSection && (
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onSelectSection('settings')}
+            >
+              Account settings
+            </Button>
+            <Button type="button" size="sm" onClick={() => onSelectSection('modes')}>
+              <span>{activeMode ? 'Manage upgrade' : 'Upgrade account type'}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+          </div>
+        )}
+      </Card>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="ucp-username">Username</Label>
-                <Input
-                  id="ucp-username"
-                  value={username}
-                  disabled={saving}
-                  aria-invalid={Boolean(errors.username)}
-                  onChange={(e) => {
-                    setUsername(e.target.value);
-                    if (errors.username) setErrors((prev) => ({ ...prev, username: undefined }));
-                  }}
-                  placeholder="yourhandle"
-                />
-                {errors.username && (
-                  <p className="text-xs font-medium text-destructive" role="alert">
-                    {errors.username}
-                  </p>
+      <form onSubmit={(e) => void handleSave(e)} noValidate>
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
+          <div className="xl:col-span-7 space-y-6">
+            <Card className="p-6 space-y-5">
+              <div className="space-y-3 rounded-xl border border-border bg-secondary/35 p-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-semibold text-foreground">Public profile visibility</p>
+                    <p className="text-xs text-muted-foreground">
+                      {publicVisible
+                        ? 'Your /@handle page is accessible to guests when onboarding is complete.'
+                        : 'Hidden from public viewing until you turn visibility back on.'}
+                    </p>
+                  </div>
+                  <Switch
+                    id="ucp-public-visible"
+                    label="Toggle public profile visibility"
+                    checked={publicVisible}
+                    onCheckedChange={setPublicVisible}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-4 border-t border-border pt-3">
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-semibold text-foreground">Public search discoverability</p>
+                    <p className="text-xs text-muted-foreground">
+                      {searchDiscoverable
+                        ? 'Listed in Explore, UGCFYP Listings, and Matching search results.'
+                        : 'Accessible by direct URL only — excluded from directory search.'}
+                    </p>
+                  </div>
+                  <Switch
+                    id="ucp-search-discoverable"
+                    label="Toggle public search discoverability"
+                    checked={searchDiscoverable}
+                    disabled={!publicVisible}
+                    onCheckedChange={setSearchDiscoverable}
+                  />
+                </div>
+
+                {publicProfileUrl && (
+                  <div className="flex flex-col gap-2 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Public profile URL
+                      </p>
+                      <p className="truncate font-mono text-xs text-foreground">{publicProfileUrl}</p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="shrink-0 self-start sm:self-auto"
+                      onClick={() => void handleCopyProfileUrl()}
+                    >
+                      {copiedUrl ? (
+                        <Check className="h-3.5 w-3.5 text-positive" aria-hidden="true" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      <span>{copiedUrl ? 'Copied URL' : 'Copy URL'}</span>
+                    </Button>
+                  </div>
                 )}
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="ucp-display-name">Display name</Label>
-                <Input
-                  id="ucp-display-name"
-                  value={displayName}
-                  disabled={saving}
-                  aria-invalid={Boolean(errors.displayName)}
-                  onChange={(e) => {
-                    setDisplayName(e.target.value);
-                    if (errors.displayName) setErrors((prev) => ({ ...prev, displayName: undefined }));
-                  }}
-                  placeholder="Your Name"
-                />
-                {errors.displayName && (
-                  <p className="text-xs font-medium text-destructive" role="alert">
-                    {errors.displayName}
-                  </p>
-                )}
-              </div>
-            </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="ucp-username">Username / handle</Label>
+                  <Input
+                    id="ucp-username"
+                    value={username}
+                    disabled={saving}
+                    aria-invalid={Boolean(errors.username)}
+                    onChange={(e) => {
+                      setUsername(e.target.value);
+                      if (errors.username) setErrors((prev) => ({ ...prev, username: undefined }));
+                    }}
+                    placeholder="yourhandle"
+                  />
+                  {errors.username ? (
+                    <p className="text-xs font-medium text-destructive" role="alert">
+                      {errors.username}
+                    </p>
+                  ) : (
+                    <p
+                      className={cn(
+                        'flex items-center gap-1.5 text-[11px] font-medium',
+                        handleCheck.available ? 'text-positive' : 'text-destructive',
+                      )}
+                      role="status"
+                    >
+                      {handleCheck.available ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{handleCheck.message}</span>
+                    </p>
+                  )}
+                </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="ucp-bio">Public bio</Label>
-              <Textarea
-                id="ucp-bio"
-                rows={3}
-                value={bio}
+                <div className="space-y-1.5">
+                  <Label htmlFor="ucp-display-name">Display name</Label>
+                  <Input
+                    id="ucp-display-name"
+                    value={displayName}
+                    disabled={saving}
+                    aria-invalid={Boolean(errors.displayName)}
+                    onChange={(e) => {
+                      setDisplayName(e.target.value);
+                      if (errors.displayName) setErrors((prev) => ({ ...prev, displayName: undefined }));
+                    }}
+                    placeholder="Your Name"
+                  />
+                  {errors.displayName && (
+                    <p className="text-xs font-medium text-destructive" role="alert">
+                      {errors.displayName}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="ucp-bio">Public bio</Label>
+                <Textarea
+                  id="ucp-bio"
+                  rows={3}
+                  value={bio}
+                  disabled={saving}
+                  onChange={(e) => setBio(e.target.value)}
+                  placeholder="Introduce your creative work, music, or organization."
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="ucp-location">Location</Label>
+                  <Input
+                    id="ucp-location"
+                    value={location}
+                    disabled={saving}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="London, UK"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ucp-website">Website</Label>
+                  <Input
+                    id="ucp-website"
+                    type="url"
+                    value={website}
+                    disabled={saving}
+                    aria-invalid={Boolean(errors.website)}
+                    onChange={(e) => {
+                      setWebsite(e.target.value);
+                      if (errors.website) setErrors((prev) => ({ ...prev, website: undefined }));
+                    }}
+                    placeholder="https://example.com"
+                  />
+                  {errors.website && (
+                    <p className="text-xs font-medium text-destructive" role="alert">
+                      {errors.website}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="ucp-languages">Public languages</Label>
+                <Input
+                  id="ucp-languages"
+                  value={languagesInput}
+                  disabled={saving}
+                  onChange={(e) => setLanguagesInput(e.target.value)}
+                  placeholder="English, French, Spanish"
+                />
+                <p className="text-xs text-muted-foreground">Comma-separated list displayed publicly.</p>
+              </div>
+
+              <AvatarBannerPicker
+                avatarUrl={avatarUrl}
+                bannerUrl={bannerUrl}
+                displayName={displayName || session.displayName || 'Member'}
+                onAvatarChange={(next) => {
+                  setAvatarUrl(next);
+                  onUpdateSession({
+                    avatarUrl: next,
+                    recentActivity: appendActivity(
+                      session,
+                      next ? 'Profile photo updated' : 'Profile photo removed',
+                      next
+                        ? 'Synced across header, previews, and matching discovery cards.'
+                        : 'Reverted to neutral initials avatar.',
+                    ),
+                  });
+                }}
+                onBannerChange={(next) => {
+                  setBannerUrl(next);
+                  onUpdateSession({
+                    bannerUrl: next,
+                    recentActivity: appendActivity(
+                      session,
+                      next ? 'Banner image updated' : 'Banner image removed',
+                      next
+                        ? 'Synced 3:1 banner across previews and matching discovery cards.'
+                        : 'Removed custom cover banner.',
+                    ),
+                  });
+                }}
                 disabled={saving}
-                onChange={(e) => setBio(e.target.value)}
-                placeholder="Introduce your creative work, music, or organization."
               />
-            </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="ucp-location">Location</Label>
-                <Input
-                  id="ucp-location"
-                  value={location}
-                  disabled={saving}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="London, UK"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="ucp-website">Website</Label>
-                <Input
-                  id="ucp-website"
-                  type="url"
-                  value={website}
-                  disabled={saving}
-                  aria-invalid={Boolean(errors.website)}
-                  onChange={(e) => {
-                    setWebsite(e.target.value);
-                    if (errors.website) setErrors((prev) => ({ ...prev, website: undefined }));
-                  }}
-                  placeholder="https://example.com"
-                />
-                {errors.website && (
-                  <p className="text-xs font-medium text-destructive" role="alert">
-                    {errors.website}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="ucp-languages">Public languages</Label>
-              <Input
-                id="ucp-languages"
-                value={languagesInput}
+              <ExternalLinksEditor
+                links={externalLinks}
+                onChange={setExternalLinks}
                 disabled={saving}
-                onChange={(e) => setLanguagesInput(e.target.value)}
-                placeholder="English, French, Spanish"
               />
-              <p className="text-xs text-muted-foreground">Comma-separated list displayed publicly.</p>
-            </div>
+            </Card>
 
-            {/* Reuse Stage 05 Avatar & 3:1 Banner Editors */}
-            <AvatarBannerPicker
-              avatarUrl={avatarUrl}
-              bannerUrl={bannerUrl}
-              displayName={displayName || session.displayName || 'Member'}
-              onAvatarChange={(next) => {
-                setAvatarUrl(next);
-                onUpdateSession({
-                  avatarUrl: next,
-                  recentActivity: appendActivity(
-                    session,
-                    next ? 'Profile photo updated' : 'Profile photo removed',
-                    next
-                      ? 'Synced across header, previews, and matching discovery cards.'
-                      : 'Reverted to neutral initials avatar.',
-                  ),
-                });
-              }}
-              onBannerChange={(next) => {
-                setBannerUrl(next);
-                onUpdateSession({
-                  bannerUrl: next,
-                  recentActivity: appendActivity(
-                    session,
-                    next ? 'Banner image updated' : 'Banner image removed',
-                    next
-                      ? 'Synced 3:1 banner across previews and matching discovery cards.'
-                      : 'Removed custom cover banner.',
-                  ),
-                });
-              }}
+            {/* Permission-gated Industry Public Profile Settings */}
+            <IndustryProfileEditors
+              activeMode={activeMode}
+              activeSubtype={activeSubtype}
+              draft={industryDraft}
+              onChange={setIndustryDraft}
+              categoriesInput={categoriesInput}
+              onCategoriesChange={setCategoriesInput}
+              nichesInput={nichesInput}
+              onNichesChange={setNichesInput}
+              genresInput={genresInput}
+              onGenresChange={setGenresInput}
+              disabled={saving}
+              onOpenUpgrade={() => onSelectSection?.('modes')}
+            />
+
+            {/* Unified 12-group PublicProfile Presentation Editor */}
+            <PublicProfileDomainEditor
+              draft={industryDraft}
+              onChange={setIndustryDraft}
+              emailVerified={session.emailVerified}
+              family={session.family}
+              subtype={
+                session.family === 'business'
+                  ? session.businessSubtypes[0] ?? 'brand'
+                  : session.creativeSubtypes[0] ?? 'creator'
+              }
               disabled={saving}
             />
 
-            {/* Reuse Stage 04 External Public Links Editor */}
-            <ExternalLinksEditor
-              links={externalLinks}
-              onChange={setExternalLinks}
-              disabled={saving}
-            />
-
-            <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-4">
+            {/* Sticky Save Actions */}
+            <Card className="p-4 flex flex-wrap items-center gap-2.5">
               <Button type="submit" disabled={saving || !isDirty}>
                 {saving ? (
                   <>
@@ -357,22 +577,22 @@ export function UcpPublicProfileSection({
               >
                 Full profile preview
               </Button>
-            </div>
-          </form>
-        </Card>
+            </Card>
+          </div>
 
-        <aside className="xl:col-span-5 xl:sticky xl:top-24 space-y-3">
-          <p className="text-xs font-semibold text-muted-foreground">Live Public Preview</p>
-          <ProfileCard
-            profile={fullPreviewProfile}
-            onViewProfile={() => setFullPreviewOpen(true)}
-          />
-          <p className="text-xs text-muted-foreground">
-            Private authentication details, email address, and security settings are never shown on
-            your public profile.
-          </p>
-        </aside>
-      </div>
+          <aside className="xl:col-span-5 xl:sticky xl:top-24 space-y-3">
+            <p className="text-xs font-semibold text-muted-foreground">Live Public Preview</p>
+            <ProfileCard
+              profile={fullPreviewProfile}
+              onViewProfile={() => setFullPreviewOpen(true)}
+            />
+            <p className="text-xs text-muted-foreground">
+              Private authentication details, email address, legal name, phone, and security
+              settings are never shown on your public profile.
+            </p>
+          </aside>
+        </div>
+      </form>
 
       {/* Full Public Profile Preview Modal */}
       <AdaptiveModal
@@ -405,7 +625,7 @@ export function UcpPublicProfileSection({
                   {fullPreviewProfile.displayName}
                 </h3>
                 <p className="font-mono text-xs text-muted-foreground">
-                  {fullPreviewProfile.handle}
+                  {fullPreviewProfile.handle} · {activeModeLabel}
                 </p>
               </div>
             </div>
@@ -432,8 +652,29 @@ export function UcpPublicProfileSection({
               )}
             </div>
             <p className="text-xs text-muted-foreground border-t border-border pt-3">
-              Languages: <span className="text-foreground font-medium">{fullPreviewProfile.languages.join(', ')}</span>
+              Languages:{' '}
+              <span className="text-foreground font-medium">
+                {fullPreviewProfile.languages.join(', ')}
+              </span>
             </p>
+            {fullPreviewProfile.portfolio.length > 0 && (
+              <div className="space-y-2 border-t border-border pt-3">
+                <p className="text-xs font-semibold text-foreground">Featured showcase</p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {fullPreviewProfile.portfolio.map((item) => (
+                    <div
+                      key={item.id}
+                      className="rounded-lg border border-border bg-secondary/35 p-3 text-xs"
+                    >
+                      <p className="font-semibold text-foreground">{item.title}</p>
+                      <p className="text-muted-foreground capitalize">
+                        {item.type.replace('_', ' ')} · {item.year}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             {fullPreviewProfile.externalLinks.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {fullPreviewProfile.externalLinks.map((lnk) => (

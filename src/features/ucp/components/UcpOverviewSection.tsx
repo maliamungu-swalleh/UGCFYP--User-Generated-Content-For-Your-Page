@@ -2,14 +2,21 @@ import * as React from 'react';
 import {
   ArrowRight,
   Bell,
+  Briefcase,
   CheckCircle2,
+  Coins,
   ExternalLink,
+  GitCompareArrows,
+  Globe2,
+  Handshake,
   Layers,
   Lock,
   MailWarning,
   Shield,
   SlidersHorizontal,
+  Sparkles,
   UserCircle2,
+  Wand2,
 } from 'lucide-react';
 import type { PublicRouteKey, UcpSection } from '@/src/types/discovery';
 import {
@@ -17,6 +24,7 @@ import {
   getSubtypeLabel,
 } from '@/src/features/account-modes/lib/accountModes';
 import { formatMoney, type PlatformDomainsState } from '@/src/features/platform/lib/platformDomains';
+import { ECOSYSTEM_TAGLINE } from '@/src/features/platform/lib/unifiedEcosystem';
 import {
   computeProfileCompletion,
   type MockAccountSession,
@@ -93,6 +101,48 @@ export function UcpOverviewSection({
       icon: Lock,
     },
     {
+      id: 'matching',
+      title: 'Matching',
+      detail: '6 matching lanes & 5 compatibility scores',
+      icon: GitCompareArrows,
+    },
+    {
+      id: 'partnerships',
+      title: 'Brand Partnerships',
+      detail: 'Audience analytics, matching & ROI tracking',
+      icon: Handshake,
+    },
+    {
+      id: 'global_talent',
+      title: 'Global Talent',
+      detail: 'International access for African creatives',
+      icon: Globe2,
+    },
+    {
+      id: 'monetization',
+      title: 'Fan Monetization',
+      detail: '16 earning streams: tips, subs, merch & more',
+      icon: Coins,
+    },
+    {
+      id: 'ai_tools',
+      title: 'AI Business Tools',
+      detail: 'Media kits, pricing, proposals & 15 domains',
+      icon: Wand2,
+    },
+    {
+      id: 'skills',
+      title: 'Skills',
+      detail: 'Talents, professions & specializations',
+      icon: Sparkles,
+    },
+    {
+      id: 'opportunities',
+      title: 'Opportunities',
+      detail: 'Jobs, gigs, competitions, grants & roles',
+      icon: Briefcase,
+    },
+    {
       id: 'preferences',
       title: 'Preferences',
       detail: `${session.preferences.themeMode} theme · ${session.preferences.timeZone}`,
@@ -102,14 +152,23 @@ export function UcpOverviewSection({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-          Overview
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Manage your public UGCFYP identity, privacy boundaries, notifications, and account
-          security from one place.
-        </p>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            Overview
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {ECOSYSTEM_TAGLINE}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onSelectSection('marketplace')}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer shrink-0"
+        >
+          <span>Open Services Marketplace</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
       </div>
 
       {/* Hero Identity Summary */}
@@ -325,7 +384,7 @@ export function UcpOverviewSection({
             >
               <span className="font-semibold text-foreground">Academy</span>
               <span className="font-mono text-primary">
-                {platformState.completedAcademyIds.length}/4 done →
+                {platformState.completedAcademyIds.length}/6 done →
               </span>
             </button>
           </div>

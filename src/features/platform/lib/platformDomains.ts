@@ -250,10 +250,13 @@ export interface PartnershipItem {
   status: 'proposal' | 'negotiating' | 'active' | 'completed' | 'terminated';
 }
 
+export type BookingCategory = 'appointment' | 'appearance' | 'facility' | 'equipment';
+
 export interface BookingItem {
   id: string;
   reference: string;
   title: string;
+  bookingType?: BookingCategory;
   clientOrProvider: string;
   scheduledDate: string;
   priceUsd: number;
@@ -326,6 +329,20 @@ export const ACADEMY_MODULES: AcademyModuleItem[] = [
     title: 'Territory, Exclusivity & 20% License Terms',
     durationLabel: '7 min read',
     summary: 'Documenting clear usage windows and rights-holder metadata for content and music licensing.',
+  },
+  {
+    id: 'acad_5',
+    category: 'Mentorship & Coaching',
+    title: '1-on-1 Portfolio & Rate-Card Coaching',
+    durationLabel: '12 min guide',
+    summary: 'Prepare commercial media kits, pitch decks, and pricing packages with peer mentor feedback.',
+  },
+  {
+    id: 'acad_6',
+    category: 'Certification',
+    title: 'UGCFYP Commercial Readiness Certification',
+    durationLabel: '10 min check',
+    summary: 'Verify mastery of rights clarity, escrow protection, and brand-safe campaign delivery.',
   },
 ];
 

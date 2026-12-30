@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ArrowRight, Check, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, CheckCircle2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type {
   BusinessSubtype,
@@ -9,6 +9,7 @@ import type {
   PublicRouteKey,
 } from '@/src/types/discovery';
 import { toPublicPreview, type MockAccountSession } from '@/src/features/auth/lib/authSession';
+import { checkHandleAvailability } from '@/src/features/onboarding/lib/handleAvailability';
 import { ProfileCard } from '@/src/features/discovery/components/ProfileCard';
 import {
   AvatarBannerPicker,
@@ -102,12 +103,11 @@ export function OnboardingPage({ session, onComplete, onNavigate }: OnboardingPa
     if (saving) return;
 
     const nextErrors: { username?: string; displayName?: string; website?: string } = {};
-    const cleanUser = username.trim().replace(/^@/, '').toLowerCase();
+    const handleCheck = checkHandleAvailability(username, session.username);
+    const cleanUser = handleCheck.normalized;
 
-    if (!cleanUser) {
-      nextErrors.username = 'Choose a public handle.';
-    } else if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(cleanUser)) {
-      nextErrors.username = 'Use 3-30 lowercase letters, numbers, dots, underscores, or hyphens.';
+    if (!handleCheck.available) {
+      nextErrors.username = handleCheck.message;
     }
 
     if (!displayName.trim()) {
@@ -256,11 +256,41 @@ export function OnboardingPage({ session, onComplete, onNavigate }: OnboardingPa
                   }}
                   placeholder="mayaokafor"
                 />
-                {errors.username && (
+                {errors.username ? (
                   <p className="text-xs font-medium text-destructive" role="alert">
                     {errors.username}
                   </p>
-                )}
+                ) : (() => {
+                  const hc = checkHandleAvailability(username, session.username);
+                  if (hc.status === 'empty') {
+                    return (
+                      <p className="text-[11px] text-muted-foreground">
+                        Your public link will be <span className="font-mono">/@handle</span>.
+                      </p>
+                    );
+                  }
+                  return (
+                    <p
+                      className={cn(
+                        'flex items-center gap-1.5 text-[11px] font-medium',
+                        hc.available ? 'text-positive' : 'text-destructive',
+                      )}
+                      role="status"
+                    >
+                      {hc.available ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>
+                        {hc.message}{' '}
+                        {hc.available && (
+                          <span className="font-mono text-muted-foreground">/@{hc.normalized}</span>
+                        )}
+                      </span>
+                    </p>
+                  );
+                })()}
               </div>
 
               <div className="space-y-1.5">

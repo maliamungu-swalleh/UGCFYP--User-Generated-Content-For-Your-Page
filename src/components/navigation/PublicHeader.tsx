@@ -177,7 +177,7 @@ export function PublicHeader({
               Explore
             </button>
             <button type="button" onClick={() => navigate('yellow_pages')} className={linkClass(activeRoute === 'yellow_pages')} aria-current={activeRoute === 'yellow_pages' ? 'page' : undefined}>
-              Yellow Pages
+              UGCFYP Listings
             </button>
 
             {/* For Creatives Dropdown */}
@@ -254,9 +254,6 @@ export function PublicHeader({
             <button type="button" onClick={() => navigate('about')} className={linkClass(activeRoute === 'about')} aria-current={activeRoute === 'about' ? 'page' : undefined}>
               About
             </button>
-            <button type="button" onClick={() => navigate('pricing')} className={linkClass(activeRoute === 'pricing')} aria-current={activeRoute === 'pricing' ? 'page' : undefined}>
-              Pricing
-            </button>
             <button type="button" onClick={() => navigate('help')} className={linkClass(activeRoute === 'help')} aria-current={activeRoute === 'help' ? 'page' : undefined}>
               Help
             </button>
@@ -268,7 +265,7 @@ export function PublicHeader({
               Explore
             </button>
             <button type="button" onClick={() => navigate('yellow_pages')} className={linkClass(activeRoute === 'yellow_pages')}>
-              Yellow Pages
+              Listings
             </button>
             <button type="button" onClick={() => navigate('for_creatives')} className={linkClass(activeRoute === 'for_creatives')}>
               Creatives
@@ -276,8 +273,8 @@ export function PublicHeader({
             <button type="button" onClick={() => navigate('for_businesses')} className={linkClass(activeRoute === 'for_businesses')}>
               Businesses
             </button>
-            <button type="button" onClick={() => navigate('pricing')} className={linkClass(activeRoute === 'pricing')}>
-              Pricing
+            <button type="button" onClick={() => navigate('help')} className={linkClass(activeRoute === 'help')}>
+              Help
             </button>
           </nav>
 
@@ -366,13 +363,12 @@ export function PublicHeader({
                   [
                     ['home', 'Home'],
                     ['explore', 'Explore'],
-                    ['yellow_pages', 'Yellow Pages'],
+                    ['yellow_pages', 'UGCFYP Listings'],
                     ['for_creatives', 'For Creatives'],
                     ['for_businesses', 'For Businesses'],
                     ['how_it_works', 'How It Works'],
                     ['features', 'Features'],
                     ['about', 'About'],
-                    ['pricing', 'Pricing'],
                     ['help', 'Help Center'],
                     ['contact', 'Contact'],
                   ] as const

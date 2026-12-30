@@ -47,6 +47,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           // Never intercept Laravel API/Sanctum routes or server redirects
           navigateFallbackDenylist: [/^\/api\//, /^\/sanctum\//, /^\/auth\//, /^\/admin\//],
@@ -91,6 +92,56 @@ export default defineConfig(() => {
           type: 'module',
         },
       }),
+      {
+        name: 'ugcfyp-ai-tools-api',
+        apply: 'serve',
+        configureServer(server) {
+          server.middlewares.use('/api/ai-tools/generate', async (req, res) => {
+            if (req.method !== 'POST') {
+              res.statusCode = 405;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ error: 'Method not allowed.' }));
+              return;
+            }
+            const chunks: Buffer[] = [];
+            for await (const chunk of req) {
+              chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+            }
+            let parsed: unknown = null;
+            try {
+              parsed = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+            } catch {
+              res.statusCode = 400;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ error: 'Invalid JSON body.' }));
+              return;
+            }
+            try {
+              await import('dotenv/config');
+              const { generateAiBusinessDraft, validateAiRequest } = await import(
+                './server/aiToolsHandler.ts'
+              );
+              const validated = validateAiRequest(parsed);
+              if (!validated.ok) {
+                res.statusCode = 400;
+                res.setHeader('Content-Type', 'application/json');
+                res.end(JSON.stringify({ error: validated.error }));
+                return;
+              }
+              const result = await generateAiBusinessDraft(validated.data);
+              res.statusCode = 200;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify(result));
+            } catch (error) {
+              const { mapGeminiError } = await import('./server/aiToolsHandler.ts');
+              const mapped = mapGeminiError(error);
+              res.statusCode = mapped.status;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ error: mapped.message }));
+            }
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

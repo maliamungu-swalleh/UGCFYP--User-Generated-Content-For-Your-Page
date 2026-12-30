@@ -193,10 +193,10 @@ export function YellowPagesPage({
         <div className="max-w-2xl space-y-3">
           <div className="inline-flex items-center gap-2 text-sm font-semibold text-warning">
             <BookOpen className="h-4 w-4" aria-hidden="true" />
-            <span>UGCFYP Yellow Pages</span>
+            <span>UGCFYP Listings</span>
           </div>
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-            Creative &amp; Business Directory
+            Creative &amp; Business Listings
           </h1>
           <p className="text-base leading-relaxed text-muted-foreground">
             Scan categorized listings for Creators, Musicians, Brands, Agencies, and Record Labels.
@@ -301,7 +301,7 @@ export function YellowPagesPage({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search name, category, service, genre, city, or @handle..."
-              aria-label="Search Yellow Pages directory"
+              aria-label="Search UGCFYP Listings"
               className="pl-9 h-11"
             />
           </div>
@@ -549,7 +549,7 @@ export function YellowPagesPage({
           <SearchX className="mx-auto h-9 w-9 text-muted-foreground" aria-hidden="true" />
           <div className="space-y-1.5">
             <h2 className="font-display text-xl font-bold text-foreground">
-              {savedOnly ? 'No saved listings yet' : 'No matching Yellow Pages listings'}
+              {savedOnly ? 'No saved listings yet' : 'No matching UGCFYP Listings'}
             </h2>
             <p className="text-sm text-muted-foreground max-w-md mx-auto">
               {savedOnly

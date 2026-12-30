@@ -101,7 +101,7 @@ export function ExplorePage({
           {onOpenYellowPages && (
             <Button variant="outline" size="sm" onClick={() => onOpenYellowPages()}>
               <BookOpen className="h-4 w-4 text-warning" aria-hidden="true" />
-              <span>Yellow Pages</span>
+              <span>UGCFYP Listings</span>
             </Button>
           )}
           <Button variant="outline" size="sm" onClick={handleRefresh} disabled={loading}>

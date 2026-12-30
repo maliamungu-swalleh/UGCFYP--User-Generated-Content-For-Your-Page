@@ -76,8 +76,8 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
               Get in touch with UGCFYP
             </h1>
             <p className="text-base sm:text-lg leading-relaxed text-muted-foreground">
-              Questions about public profiles, Creative or Business account modes, pricing, or
-              platform privacy? Reach our team through the inquiry form below.
+              Questions about public profiles, Creative or Business account modes, directory
+              listings, or platform privacy? Reach our team through the inquiry form below.
             </p>
           </div>
         </div>
@@ -285,8 +285,8 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
                   Looking for quick answers?
                 </h2>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Explore detailed guides on how UGCFYP works or review our transparent pricing and
-                  commission structure.
+                  Explore detailed guides on how UGCFYP works or browse public profiles in UGCFYP
+                  Listings.
                 </p>
                 <div className="flex flex-col gap-2.5 pt-1 sm:flex-row lg:flex-col">
                   <Button
@@ -299,10 +299,10 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
                   </Button>
                   <Button
                     variant="outline"
-                    onClick={() => onNavigate('pricing')}
+                    onClick={() => onNavigate('yellow_pages')}
                     className="justify-between"
                   >
-                    <span>View Pricing &amp; Limits</span>
+                    <span>Open UGCFYP Listings</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </div>

@@ -1,8 +1,21 @@
 import * as React from 'react';
-import { ArrowLeft, Bookmark, Check, Copy, ExternalLink, Globe, Languages, MapPin, Share2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  BadgeCheck,
+  Bookmark,
+  Check,
+  Copy,
+  ExternalLink,
+  Globe,
+  Languages,
+  Mail,
+  MapPin,
+  Share2,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import type { PublicProfile } from '@/src/types/discovery';
 import { FAMILY_LABELS, PUBLIC_PROFILES, SUBTYPE_LABELS } from '@/src/features/discovery/data/profiles';
+import { resolvePublicProfileDomain } from '@/src/features/discovery/lib/publicProfileDomain';
 import { Card } from '@/src/components/ui/card';
 import { Button } from '@/src/components/ui/button';
 import { Avatar, SafeImage } from '@/src/components/ui/controls';
@@ -33,6 +46,7 @@ export function ProfileDetailPage({
   const [copied, setCopied] = React.useState(false);
 
   const shareUrl = getShareableProfileUrl(profile.username);
+  const domain = resolvePublicProfileDomain(profile);
   const related = PUBLIC_PROFILES.filter(
     (item) => item.id !== profile.id && item.family === profile.family,
   ).slice(0, 3);
@@ -99,10 +113,31 @@ export function ProfileDetailPage({
                 <span aria-hidden="true" className="mx-1.5">·</span>
                 <span>Demonstration profile</span>
               </p>
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                {profile.displayName}
-              </h1>
-              <p className="font-mono text-sm text-muted-foreground">{profile.handle}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+                  {profile.displayName}
+                </h1>
+                {domain.verification.status !== 'unverified' && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded-md border border-positive/30 bg-positive/10 px-2 py-0.5 text-[11px] font-semibold text-positive"
+                    title={
+                      domain.verification.verifiedSince
+                        ? `${domain.verification.label} since ${domain.verification.verifiedSince}`
+                        : domain.verification.label
+                    }
+                  >
+                    <BadgeCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{domain.verification.label}</span>
+                  </span>
+                )}
+              </div>
+              <p className="font-mono text-sm text-muted-foreground">
+                {profile.handle}
+                <span className="mx-2 opacity-50">·</span>
+                <span className="capitalize font-sans text-xs">
+                  {domain.appearance.layout} layout · {domain.appearance.theme} theme
+                </span>
+              </p>
             </div>
           </div>
 
@@ -250,6 +285,56 @@ export function ProfileDetailPage({
                 Updated {formatShortDate(profile.updatedAt)} · Only intentionally public profile
                 information is displayed.
               </p>
+            </Card>
+
+            {/* 10. Public Contact & Business Inquiries */}
+            <Card className="p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-base font-bold text-foreground">
+                  Business Inquiries &amp; Contact
+                </h2>
+                <Mail className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
+              </div>
+              <p className="text-xs font-semibold text-positive">
+                {domain.contact.openForInquiries
+                  ? 'Open for public inquiries'
+                  : 'Inquiries currently paused'}
+              </p>
+              {domain.contact.responseNote && (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {domain.contact.responseNote}
+                </p>
+              )}
+              <dl className="space-y-2 border-t border-border pt-3 text-xs">
+                <div className="flex justify-between gap-2">
+                  <dt className="text-muted-foreground">Preferred method</dt>
+                  <dd className="font-semibold capitalize text-foreground">
+                    {domain.contact.preferredMethod.replace('_', ' ')}
+                  </dd>
+                </div>
+                {domain.contact.publicBusinessEmail && (
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-muted-foreground">Public email</dt>
+                    <dd className="truncate font-mono text-primary">
+                      {domain.contact.publicBusinessEmail}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              {domain.contact.openForInquiries && (
+                <Button
+                  type="button"
+                  size="sm"
+                  className="w-full"
+                  onClick={() =>
+                    toast.info(
+                      `Public inquiry dialog opened for ${profile.displayName} (preview mode).`,
+                    )
+                  }
+                >
+                  Send business inquiry
+                </Button>
+              )}
             </Card>
           </aside>
         </div>

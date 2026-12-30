@@ -1,64 +1,5 @@
 import type { FaqEntry, HelpArticle, ProfileSubtype } from '@/src/types/discovery';
 
-export interface PricingTier {
-  id: 'free' | 'monthly' | 'annual';
-  name: string;
-  price: string;
-  cadence: string;
-  summary: string;
-  features: string[];
-  highlighted?: boolean;
-}
-
-export const PRICING_TIERS: PricingTier[] = [
-  {
-    id: 'free',
-    name: 'Free',
-    price: '$0',
-    cadence: 'forever',
-    summary:
-      'Start with a public professional profile and keep access to core earning opportunities with zero subscription fee.',
-    features: [
-      'Public professional profile under one handle',
-      'Appear in public Creative or Business discovery',
-      'Access to earning opportunities without a paywall',
-      'Showcase specialties, music, or public brand information',
-      'Shareable /@username profile link and metadata',
-    ],
-  },
-  {
-    id: 'monthly',
-    name: 'Membership',
-    price: '$15',
-    cadence: 'monthly',
-    summary:
-      'Flexible monthly membership for professionals who want expanded presentation tools and productivity enhancements as the platform grows.',
-    features: [
-      'Everything included in the Free tier',
-      'Expanded portfolio and public showcase capacity',
-      'Enhanced discovery presentation preferences',
-      'Priority support response options',
-      'Cancel or switch billing cadence anytime',
-    ],
-    highlighted: true,
-  },
-  {
-    id: 'annual',
-    name: 'Membership',
-    price: '$150',
-    cadence: 'annually',
-    summary:
-      'Annual billing for the Membership tier — save $30 compared with twelve monthly payments.',
-    features: [
-      'Everything included in monthly Membership',
-      'Single predictable annual billing cycle',
-      'Equivalent to $12.50 per month ($30 annual savings)',
-      'Uninterrupted expanded showcase capacity',
-      'Earning opportunities remain open on Free as well',
-    ],
-  },
-];
-
 export interface RoleGuide {
   subtype: ProfileSubtype;
   family: 'Creative' | 'Business';
@@ -207,10 +148,10 @@ export const FEATURE_CATEGORIES = [
   {
     id: 'yellow-pages',
     index: '02',
-    title: 'Yellow Pages Directory',
+    title: 'UGCFYP Listings',
     summary:
       'Browse a categorized, A–Z indexed directory of Creatives and Businesses with scannable listing rows, grid switching, and local bookmark saving.',
-    availability: 'Available at /yellow-pages',
+    availability: 'Available at /listings',
   },
   {
     id: 'families',
@@ -311,10 +252,10 @@ export const HOME_FAQS: FaqEntry[] = [
   },
   {
     id: 'faq3',
-    category: 'Plans & Pricing',
-    question: 'Are earning opportunities restricted to paid Membership?',
+    category: 'Account & Access',
+    question: 'Do I need a paid membership to use UGCFYP?',
     answer:
-      'No. UGCFYP keeps core earning opportunities accessible on the Free ($0) tier. Membership ($15/month or $150/year) is optional and adds expanded presentation and workflow conveniences rather than paywalling access to earnings.',
+      'No. You can register, create a public profile, and access core earning workflows without a paid subscription. Optional membership details are available inside your account after signing in.',
   },
   {
     id: 'faq4',
@@ -346,7 +287,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     title: 'Understanding UGCFYP Guest Discovery',
     summary: 'Overview of what visitors can explore right now and how demonstration data is labeled.',
     body: [
-      'UGCFYP delivers a complete public-facing experience including informational pages, transparent pricing, Help Center resources, Yellow Pages directory, and searchable public profile discovery.',
+      'UGCFYP delivers a complete public-facing experience including informational pages, Help Center resources, UGCFYP Listings, and searchable public profile discovery.',
       'All profiles visible in the Explore directory are sample demonstration records representing Creators, Musicians, Brands, Agencies, and Record Labels. Live server-side persistence and external payment rails are connected when deployed to production services.',
     ],
     updatedLabel: 'Demonstration guide · December 2026',
@@ -378,12 +319,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
   {
     id: 'ha4',
-    category: 'Plans & Pricing',
-    title: 'Free ($0) vs Membership ($15/month or $150/year)',
-    summary: 'Clear explanation of our two-tier model and commitment to open earning opportunities.',
+    category: 'Account & Access',
+    title: 'Managing Account Modes and Optional Membership',
+    summary: 'How baseline Personal access and optional Membership controls work inside your account.',
     body: [
-      'UGCFYP maintains two straightforward plan tiers: Free at $0 and Membership at either $15 monthly or $150 annually.',
-      'Earning opportunities are never restricted to paid subscribers. Choosing annual billing saves $30 per year compared with paying month to month.',
+      'Every registered member starts with one canonical identity and baseline Personal access. Professional capabilities (Creator, Musician, Brand, Agency, Record Label) can be requested from inside Account Modes.',
+      'Optional membership and billing options are managed privately inside your authenticated account under Membership, keeping public discovery focused on talent and organizations.',
     ],
     updatedLabel: 'Demonstration guide · December 2026',
     isDemonstration: true,
@@ -418,7 +359,7 @@ export const HELP_CATEGORIES: Array<'All' | HelpArticle['category']> = [
   'All',
   'Getting Started',
   'Public Profiles',
-  'Plans & Pricing',
+  'Account & Access',
   'Trust & Privacy',
   'Platform Overview',
 ];

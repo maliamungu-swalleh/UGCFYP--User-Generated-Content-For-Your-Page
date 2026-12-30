@@ -5,6 +5,7 @@ import {
   MIN_TRANSACTION_AMOUNTS,
   formatMoney,
   makeRef,
+  type BookingCategory,
   type BookingItem,
   type PlatformDomainsState,
 } from '@/src/features/platform/lib/platformDomains';
@@ -23,6 +24,7 @@ type BookingFilter = 'all' | BookingItem['status'];
 export function UcpBookingsSection({ state, onUpdateState }: UcpBookingsSectionProps) {
   const [filter, setFilter] = React.useState<BookingFilter>('all');
   const [bkgTitle, setBkgTitle] = React.useState('');
+  const [bkgType, setBkgType] = React.useState<BookingCategory>('appointment');
   const [bkgClient, setBkgClient] = React.useState('');
   const [bkgDate, setBkgDate] = React.useState('2027-02-20');
   const [bkgPrice, setBkgPrice] = React.useState('150');
@@ -48,6 +50,7 @@ export function UcpBookingsSection({ state, onUpdateState }: UcpBookingsSectionP
       id: `bkg_${Date.now()}`,
       reference: makeRef('BKG'),
       title: bkgTitle.trim(),
+      bookingType: bkgType,
       clientOrProvider: bkgClient.trim(),
       scheduledDate: bkgDate,
       priceUsd: price,
@@ -113,8 +116,8 @@ export function UcpBookingsSection({ state, onUpdateState }: UcpBookingsSectionP
           </h1>
         </div>
         <p className="text-sm text-muted-foreground">
-          Independent booking workflow for sessions, consultations, and direct engagements. Settles
-          through your unified Wallet ledger with a locked{' '}
+          Independent booking workflow for appointments, appearances, facilities, and equipment.
+          Settles through your unified Wallet ledger with a locked{' '}
           <strong className="font-mono text-foreground">15% commission leg</strong> (preview mode).
         </p>
       </header>
@@ -142,16 +145,30 @@ export function UcpBookingsSection({ state, onUpdateState }: UcpBookingsSectionP
 
       <Card className="p-5">
         <form onSubmit={handleAddBooking} className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
-          <div className="sm:col-span-4 space-y-1">
+          <div className="sm:col-span-2 space-y-1">
+            <Label htmlFor="bkg-type" className="text-xs">Type</Label>
+            <select
+              id="bkg-type"
+              value={bkgType}
+              onChange={(e) => setBkgType(e.target.value as BookingCategory)}
+              className="h-10 w-full rounded-lg border border-input bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            >
+              <option value="appointment">Appointment</option>
+              <option value="appearance">Appearance</option>
+              <option value="facility">Facility / Studio</option>
+              <option value="equipment">Equipment</option>
+            </select>
+          </div>
+          <div className="sm:col-span-3 space-y-1">
             <Label htmlFor="bkg-title" className="text-xs">Booking title</Label>
             <Input
               id="bkg-title"
               value={bkgTitle}
               onChange={(e) => setBkgTitle(e.target.value)}
-              placeholder="e.g. Creative Direction Session"
+              placeholder="e.g. Studio A Daylight Shoot"
             />
           </div>
-          <div className="sm:col-span-3 space-y-1">
+          <div className="sm:col-span-2 space-y-1">
             <Label htmlFor="bkg-client" className="text-xs">Client / provider</Label>
             <Input
               id="bkg-client"
@@ -223,7 +240,10 @@ export function UcpBookingsSection({ state, onUpdateState }: UcpBookingsSectionP
             <Card key={item.id} className="p-5 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-mono text-xs text-primary">{item.reference}</p>
+                  <p className="font-mono text-xs text-primary">
+                    {item.reference}
+                    {item.bookingType ? ` · ${item.bookingType.toUpperCase()}` : ''}
+                  </p>
                   <h2 className="font-display text-base font-bold text-foreground">{item.title}</h2>
                 </div>
                 <span

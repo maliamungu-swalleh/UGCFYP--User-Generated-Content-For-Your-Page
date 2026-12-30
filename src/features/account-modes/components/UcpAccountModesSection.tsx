@@ -118,7 +118,25 @@ export function UcpAccountModesSection({
   ) => {
     const nextCapState = applyApplicationStatusChange(cap, appId, nextStatus, note);
     const target = cap.applications.find((a) => a.id === appId);
+    const nextMode = nextCapState.activeProfessionalMode;
+    const nextSubtype = nextCapState.activeSubtype;
+    const identityProjectionPatch: Partial<MockAccountSession> =
+      nextMode === 'creative'
+        ? {
+            family: 'creative',
+            creativeSubtypes: nextSubtype === 'musician' ? ['musician'] : ['creator'],
+            businessSubtypes: [],
+          }
+        : nextMode === 'brand' || nextMode === 'agency' || nextMode === 'record_label'
+          ? {
+              family: 'business',
+              creativeSubtypes: [],
+              businessSubtypes: [nextMode],
+            }
+          : {};
+
     onUpdateSession({
+      ...identityProjectionPatch,
       capabilityState: nextCapState,
       recentActivity: appendActivity(
         session,
@@ -130,7 +148,7 @@ export function UcpAccountModesSection({
     });
     toast.info(
       nextStatus === 'approved'
-        ? 'Approved in mock preview — single active professional capability updated.'
+        ? 'Approved in mock preview — 1-to-1 account type upgraded and Public Profile tools unlocked.'
         : `Application status set to ${APPLICATION_STATUS_META[nextStatus].label} (preview).`,
     );
   };

@@ -15,7 +15,6 @@ export type PublicRouteKey =
   | 'features'
   | 'for_creatives'
   | 'for_businesses'
-  | 'pricing'
   | 'help'
   | 'contact'
   | 'terms'
@@ -38,6 +37,16 @@ export type UcpSection =
   | 'settings'
   | 'modes'
   | 'wallet'
+  | 'monetization'
+  | 'affiliates'
+  | 'matching'
+  | 'partnerships'
+  | 'contracts'
+  | 'workspaces'
+  | 'global_talent'
+  | 'ai_tools'
+  | 'skills'
+  | 'opportunities'
   | 'campaigns'
   | 'studio'
   | 'bookings'
@@ -67,12 +76,71 @@ export interface ExternalPublicLink {
 export interface PortfolioItem {
   id: string;
   title: string;
-  type: 'video' | 'photography' | 'audio' | 'case_study' | 'release' | 'product';
+  type: 'video' | 'photography' | 'audio' | 'case_study' | 'release' | 'product' | 'achievement';
   year: string;
   summary: string;
   imageUrl?: string;
   externalUrl?: string;
   metadata?: string;
+}
+
+export type ProfileThemeStyle = 'default' | 'oled' | 'minimal' | 'editorial';
+export type ProfileLayoutStyle = 'standard' | 'compact' | 'showcase';
+
+export interface ProfileAppearance {
+  theme: ProfileThemeStyle;
+  layout: ProfileLayoutStyle;
+}
+
+export interface SocialConnection {
+  id: string;
+  platform: 'YouTube' | 'Spotify' | 'Instagram' | 'TikTok' | 'SoundCloud' | 'LinkedIn' | 'Apple Music' | 'X';
+  handle: string;
+  url: string;
+  category: 'social' | 'music';
+  connected: boolean;
+}
+
+export interface AudienceInsights {
+  showPublicAnalytics: boolean;
+  followersLabel: string;
+  subscribersLabel: string;
+  engagementRateLabel?: string;
+  topRegionLabel?: string;
+  monthlyReachLabel?: string;
+}
+
+export interface ProfileVerification {
+  status: 'unverified' | 'identity_verified' | 'business_verified' | 'official_partner';
+  label: string;
+  verifiedSince?: string;
+}
+
+export interface ProfileContact {
+  openForInquiries: boolean;
+  publicBusinessEmail?: string;
+  inquiryUrl?: string;
+  preferredMethod: 'platform' | 'email' | 'booking_link';
+  responseNote?: string;
+}
+
+export interface StorefrontItem {
+  id: string;
+  title: string;
+  kind: 'product' | 'service';
+  priceLabel: string;
+  summary: string;
+  externalUrl?: string;
+}
+
+export interface MonetizationEntry {
+  id: string;
+  kind: 'tip' | 'donation' | 'booking' | 'subscription';
+  enabled: boolean;
+  label: string;
+  priceLabel?: string;
+  description: string;
+  ctaLabel: string;
 }
 
 export interface PublicBusinessInfo {
@@ -126,6 +194,15 @@ export interface PublicProfile {
   musicInfo?: PublicMusicInfo;
   catalogFocus?: string[];
   businessInfo?: PublicBusinessInfo;
+  /** Unified 12-group PublicProfile domain extensions */
+  appearance?: ProfileAppearance;
+  skills?: string[];
+  socialConnections?: SocialConnection[];
+  audienceInsights?: AudienceInsights;
+  verification?: ProfileVerification;
+  contact?: ProfileContact;
+  storefront?: StorefrontItem[];
+  monetization?: MonetizationEntry[];
   /** Demonstration data marker — always true in Stage 01 */
   isDemonstration: true;
   updatedAt: string;
@@ -144,7 +221,7 @@ export interface ExploreFilters {
 
 export interface HelpArticle {
   id: string;
-  category: 'Getting Started' | 'Public Profiles' | 'Plans & Pricing' | 'Trust & Privacy' | 'Platform Overview';
+  category: 'Getting Started' | 'Public Profiles' | 'Account & Access' | 'Trust & Privacy' | 'Platform Overview';
   title: string;
   summary: string;
   body: string[];

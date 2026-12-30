@@ -24,7 +24,6 @@ import { HowItWorksPage } from '@/src/features/discovery/pages/HowItWorksPage';
 import { FeaturesPage } from '@/src/features/discovery/pages/FeaturesPage';
 import { ForCreativesPage } from '@/src/features/discovery/pages/ForCreativesPage';
 import { ForBusinessesPage } from '@/src/features/discovery/pages/ForBusinessesPage';
-import { PricingPage } from '@/src/features/discovery/pages/PricingPage';
 import { HelpCenterPage } from '@/src/features/discovery/pages/HelpCenterPage';
 import { ContactPage } from '@/src/features/discovery/pages/ContactPage';
 import { TermsPage } from '@/src/features/discovery/pages/TermsPage';
@@ -504,13 +503,6 @@ export function App() {
             onViewProfile={handleViewProfile}
             savedUsernames={savedUsernames}
             onToggleSave={handleToggleSaveProfile}
-          />
-        );
-      case 'pricing':
-        return (
-          <PricingPage
-            onNavigate={(r) => handleNavigate(r)}
-            onOpenEntry={handleOpenEntry}
           />
         );
       case 'help':

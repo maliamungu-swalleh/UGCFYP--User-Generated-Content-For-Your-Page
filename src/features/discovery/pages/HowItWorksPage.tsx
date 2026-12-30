@@ -188,8 +188,8 @@ export function HowItWorksPage({ onNavigate, onExplorePreset }: HowItWorksPagePr
             </p>
           </div>
           <div className="flex gap-3">
-            <Button variant="outline" onClick={() => onNavigate('pricing')}>
-              View Pricing
+            <Button variant="outline" onClick={() => onNavigate('features')}>
+              View Features
             </Button>
             <Button onClick={() => onNavigate('explore')}>
               <span>Explore Directory</span>

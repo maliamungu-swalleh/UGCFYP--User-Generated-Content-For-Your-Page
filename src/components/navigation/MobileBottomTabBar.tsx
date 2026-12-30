@@ -1,4 +1,4 @@
-import { Compass, HelpCircle, Home, LogIn, Tag, User } from 'lucide-react';
+import { BookOpen, Compass, HelpCircle, Home, LogIn, User } from 'lucide-react';
 import type { PublicRouteKey } from '@/src/types/discovery';
 import { cn } from '@/src/lib/utils';
 
@@ -11,7 +11,7 @@ interface MobileBottomTabBarProps {
 const BASE_TABS: Array<{ route: PublicRouteKey; label: string; icon: typeof Home }> = [
   { route: 'home', label: 'Home', icon: Home },
   { route: 'explore', label: 'Explore', icon: Compass },
-  { route: 'pricing', label: 'Pricing', icon: Tag },
+  { route: 'yellow_pages', label: 'Listings', icon: BookOpen },
   { route: 'help', label: 'Help', icon: HelpCircle },
 ];
 

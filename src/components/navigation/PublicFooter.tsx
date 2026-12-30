@@ -47,7 +47,7 @@ export function PublicFooter({ onNavigate, isAuthenticated = false }: PublicFoot
             <h2 className="text-sm font-semibold text-white">Discovery</h2>
             <nav aria-label="Footer discovery links" className="flex flex-col gap-2.5">
               {linkBtn('explore', 'Explore')}
-              {linkBtn('yellow_pages', 'Yellow Pages')}
+              {linkBtn('yellow_pages', 'UGCFYP Listings')}
               {linkBtn('for_creatives', 'For Creatives')}
               {linkBtn('for_businesses', 'For Businesses')}
               {linkBtn('how_it_works', 'How It Works')}
@@ -60,7 +60,6 @@ export function PublicFooter({ onNavigate, isAuthenticated = false }: PublicFoot
             <h2 className="text-sm font-semibold text-white">Company</h2>
             <nav aria-label="Footer company links" className="flex flex-col gap-2.5">
               {linkBtn('about', 'About')}
-              {linkBtn('pricing', 'Pricing')}
               {linkBtn('help', 'Help Center')}
               {linkBtn('contact', 'Contact')}
             </nav>

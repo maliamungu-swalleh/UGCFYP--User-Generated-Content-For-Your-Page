@@ -47,8 +47,8 @@ export function HelpCenterPage({ onNavigate }: HelpCenterPageProps) {
               Guides, answers, and platform documentation.
             </h1>
             <p className="text-base sm:text-lg leading-relaxed text-muted-foreground">
-              Search guides on public discovery, the Yellow Pages directory, profile families,
-              account modes, bookings, wallet basics, pricing, and privacy boundaries.
+              Search guides on public discovery, UGCFYP Listings, profile families,
+              account modes, bookings, wallet basics, and privacy boundaries.
             </p>
           </div>
 
@@ -176,7 +176,7 @@ export function HelpCenterPage({ onNavigate }: HelpCenterPageProps) {
               Frequently asked questions
             </h2>
             <p className="text-sm sm:text-base text-muted-foreground">
-              Clear answers to common questions about identity, accounts, discovery, and pricing.
+              Clear answers to common questions about identity, accounts, discovery, and privacy.
             </p>
           </div>
           <div className="divide-y divide-border rounded-2xl border border-border bg-card overflow-hidden">

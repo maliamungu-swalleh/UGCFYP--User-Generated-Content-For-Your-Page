@@ -22,8 +22,8 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
               UGCFYP (User Generated Content For You Platform) connects creative professionals and
-              commercial organizations around clear public profiles, predictable pricing, independent
-              financial accounting, and strict privacy boundaries.
+              commercial organizations around clear public profiles, independent financial
+              accounting, and strict privacy boundaries.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Button size="lg" onClick={() => onNavigate('explore')}>

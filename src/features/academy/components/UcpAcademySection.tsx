@@ -19,6 +19,8 @@ const LESSON_LINKS: Record<string, { section: UcpSection; label: string }> = {
   acad_2: { section: 'campaigns', label: 'Open Campaigns' },
   acad_3: { section: 'wallet', label: 'Open Wallet & Ledger' },
   acad_4: { section: 'marketplace', label: 'Open Marketplace' },
+  acad_5: { section: 'ai_tools', label: 'Open AI Business Tools' },
+  acad_6: { section: 'trust', label: 'Open Trust & Verification' },
 };
 
 const LESSON_NOTES: Record<string, string[]> = {
@@ -40,6 +42,14 @@ const LESSON_NOTES: Record<string, string[]> = {
   acad_4: [
     'License offers document the rights holder, permitted territory, duration, exclusivity, and locked 20% commission rate.',
     'Music catalog items track rights metadata separately from Finance settlement.',
+  ],
+  acad_5: [
+    'Use peer mentorship and coaching reviews to strengthen portfolio presentation, storytelling hooks, and rate-card positioning.',
+    'Draft media kits and client proposals in AI Business Tools before pitching global brands.',
+  ],
+  acad_6: [
+    'Completing all Academy guides signals commercial readiness across rights clarity, escrow protection, and dispute prevention.',
+    'Combine readiness certification with Trust KYC/KYB verification to unlock high-value payouts.',
   ],
 };
 
@@ -78,8 +88,8 @@ export function UcpAcademySection({ state, onUpdateState, onSelectSection }: Ucp
             Academy
           </h1>
           <p className="text-sm text-muted-foreground">
-            Structured platform guides (proposed/validate domain). Expand any lesson to read key
-            rules and track progress locally.
+            Courses, mentorship, coaching, and readiness certification. Expand any lesson to read
+            key rules and track completion locally.
           </p>
         </div>
         <div className="w-full sm:w-52 space-y-1">
