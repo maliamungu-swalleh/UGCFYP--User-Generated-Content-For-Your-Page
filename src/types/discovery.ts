@@ -43,6 +43,7 @@ export type UcpSection =
   | 'partnerships'
   | 'contracts'
   | 'workspaces'
+  | 'innovation'
   | 'global_talent'
   | 'ai_tools'
   | 'skills'

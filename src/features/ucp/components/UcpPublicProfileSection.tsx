@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Copy,
   ExternalLink,
+  FileText,
   Globe,
   Loader2,
   MapPin,
@@ -33,6 +34,7 @@ import {
 } from '@/src/features/onboarding/components/ProfileEditorParts';
 import { IndustryProfileEditors } from '@/src/features/ucp/components/IndustryProfileEditors';
 import { PublicProfileDomainEditor } from '@/src/features/ucp/components/PublicProfileDomainEditor';
+import { MediaKitPreviewModal } from '@/src/features/ucp/components/MediaKitPreviewModal';
 import { AdaptiveModal } from '@/src/components/ui/adaptive-modal';
 import { Avatar, SafeImage, Switch } from '@/src/components/ui/controls';
 import { Button } from '@/src/components/ui/button';
@@ -85,6 +87,7 @@ export function UcpPublicProfileSection({
   }>({});
   const [saving, setSaving] = React.useState(false);
   const [fullPreviewOpen, setFullPreviewOpen] = React.useState(false);
+  const [mediaKitOpen, setMediaKitOpen] = React.useState(false);
 
   const activeMode = session.capabilityState.activeProfessionalMode;
   const activeSubtype = session.capabilityState.activeSubtype;
@@ -581,7 +584,13 @@ export function UcpPublicProfileSection({
           </div>
 
           <aside className="xl:col-span-5 xl:sticky xl:top-24 space-y-3">
-            <p className="text-xs font-semibold text-muted-foreground">Live Public Preview</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-muted-foreground">Live Public Preview</p>
+              <Button type="button" size="sm" variant="outline" onClick={() => setMediaKitOpen(true)}>
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Media Kit</span>
+              </Button>
+            </div>
             <ProfileCard
               profile={fullPreviewProfile}
               onViewProfile={() => setFullPreviewOpen(true)}
@@ -694,6 +703,13 @@ export function UcpPublicProfileSection({
           </div>
         </div>
       </AdaptiveModal>
+
+      <MediaKitPreviewModal
+        open={mediaKitOpen}
+        profile={fullPreviewProfile}
+        modeLabel={activeModeLabel}
+        onClose={() => setMediaKitOpen(false)}
+      />
     </div>
   );
 }

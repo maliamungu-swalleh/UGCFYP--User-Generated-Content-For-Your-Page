@@ -23,6 +23,7 @@ import { UcpMatchingSection } from '@/src/features/matching/components/UcpMatchi
 import { UcpBrandPartnershipsSection } from '@/src/features/partnerships/components/UcpBrandPartnershipsSection';
 import { UcpContractsSection } from '@/src/features/contracts/components/UcpContractsSection';
 import { UcpWorkspacesSection } from '@/src/features/workspaces/components/UcpWorkspacesSection';
+import { UcpInnovationSection } from '@/src/features/innovation/components/UcpInnovationSection';
 import { UcpGlobalTalentSection } from '@/src/features/global-talent/components/UcpGlobalTalentSection';
 import { UcpAiToolsSection } from '@/src/features/ai-tools/components/UcpAiToolsSection';
 import { UcpSkillsSection } from '@/src/features/skills/components/UcpSkillsSection';
@@ -144,6 +145,8 @@ export function UcpPage({
         return <UcpContractsSection session={session} />;
       case 'workspaces':
         return <UcpWorkspacesSection session={session} />;
+      case 'innovation':
+        return <UcpInnovationSection onSelectSection={onSelectSection} />;
       case 'global_talent':
         return (
           <UcpGlobalTalentSection
@@ -233,6 +236,7 @@ export function UcpPage({
           <UcpNotificationsSection
             session={session}
             onUpdateSession={onUpdateSession}
+            onSelectSection={onSelectSection}
           />
         );
       case 'privacy':

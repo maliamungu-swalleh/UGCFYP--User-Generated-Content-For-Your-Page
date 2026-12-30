@@ -1,6 +1,12 @@
-import { Check, ShieldAlert, ShieldCheck, ShieldQuestion } from 'lucide-react';
+import * as React from 'react';
+import { Check, Plug, ShieldAlert, ShieldCheck, ShieldQuestion, Umbrella } from 'lucide-react';
 import { toast } from 'sonner';
 import type { PlatformDomainsState, TrustStatus } from '@/src/features/platform/lib/platformDomains';
+import {
+  ExternalIntegrationsPanel,
+  InsuranceCoveragePanel,
+  RiskMonitoringPanel,
+} from '@/src/features/trust/components/TrustOperationsPanels';
 import { Button } from '@/src/components/ui/button';
 import { Card } from '@/src/components/ui/card';
 import { cn } from '@/src/lib/utils';
@@ -77,6 +83,7 @@ const KYB_ITEMS = [
 ];
 
 export function UcpTrustSection({ state, onUpdateState }: UcpTrustSectionProps) {
+  const [trustTab, setTrustTab] = React.useState<'kyc' | 'risk' | 'insurance' | 'integrations'>('kyc');
   const meta = TRUST_STATUS_LABELS[state.trust.status];
   const isVerified = state.trust.status === 'verified';
   const checklist = state.trust.subjectType === 'business' ? KYB_ITEMS : KYC_ITEMS;
@@ -105,6 +112,37 @@ export function UcpTrustSection({ state, onUpdateState }: UcpTrustSectionProps) 
         </p>
       </header>
 
+      <div className="flex flex-wrap gap-1.5 border-b border-border pb-3">
+        {[
+          { id: 'kyc' as const, label: 'KYC / KYB', icon: ShieldCheck },
+          { id: 'risk' as const, label: 'Risk Monitoring', icon: ShieldAlert },
+          { id: 'insurance' as const, label: 'Insurance', icon: Umbrella },
+          { id: 'integrations' as const, label: 'Integrations', icon: Plug },
+        ].map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={trustTab === id}
+            onClick={() => setTrustTab(id)}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap',
+              trustTab === id
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-card text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
+
+      {trustTab === 'risk' && <RiskMonitoringPanel state={state} />}
+      {trustTab === 'insurance' && <InsuranceCoveragePanel />}
+      {trustTab === 'integrations' && <ExternalIntegrationsPanel />}
+
+      {trustTab === 'kyc' && (
+        <>
       <Card className={cn('p-6 space-y-4', isVerified ? 'border-positive/40 bg-positive/5' : 'border-border')}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
@@ -200,6 +238,8 @@ export function UcpTrustSection({ state, onUpdateState }: UcpTrustSectionProps) 
           ))}
         </div>
       </Card>
+        </>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import * as React from 'react';
-import { CalendarCheck, Plus } from 'lucide-react';
+import { CalendarCheck, Plane, Plus } from 'lucide-react';
 import { toast } from 'sonner';
+import { TravelLogisticsPanel } from '@/src/features/bookings/components/TravelLogisticsPanel';
 import {
   MIN_TRANSACTION_AMOUNTS,
   formatMoney,
@@ -22,6 +23,7 @@ interface UcpBookingsSectionProps {
 type BookingFilter = 'all' | BookingItem['status'];
 
 export function UcpBookingsSection({ state, onUpdateState }: UcpBookingsSectionProps) {
+  const [sectionTab, setSectionTab] = React.useState<'bookings' | 'travel'>('bookings');
   const [filter, setFilter] = React.useState<BookingFilter>('all');
   const [bkgTitle, setBkgTitle] = React.useState('');
   const [bkgType, setBkgType] = React.useState<BookingCategory>('appointment');
@@ -122,6 +124,41 @@ export function UcpBookingsSection({ state, onUpdateState }: UcpBookingsSectionP
         </p>
       </header>
 
+      <div className="flex flex-wrap gap-1.5 border-b border-border pb-3">
+        <button
+          type="button"
+          aria-pressed={sectionTab === 'bookings'}
+          onClick={() => setSectionTab('bookings')}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors',
+            sectionTab === 'bookings'
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-border bg-card text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Bookings &amp; Resources</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={sectionTab === 'travel'}
+          onClick={() => setSectionTab('travel')}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors',
+            sectionTab === 'travel'
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-border bg-card text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <Plane className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Travel &amp; Logistics</span>
+        </button>
+      </div>
+
+      {sectionTab === 'travel' ? (
+        <TravelLogisticsPanel />
+      ) : (
+        <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Card className="p-4 space-y-0.5">
           <p className="text-xs text-muted-foreground">Requested</p>
@@ -298,6 +335,8 @@ export function UcpBookingsSection({ state, onUpdateState }: UcpBookingsSectionP
             </Card>
           ))}
         </div>
+      )}
+        </>
       )}
     </div>
   );

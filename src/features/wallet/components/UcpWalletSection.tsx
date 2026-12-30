@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   Download,
   Lock,
+  PieChart,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { UcpSection } from '@/src/types/discovery';
+import { RevenueSplitsPanel } from '@/src/features/wallet/components/RevenueSplitsPanel';
 import {
   MIN_TRANSACTION_AMOUNTS,
   PLAN_LIMITS,
@@ -43,6 +45,7 @@ export function UcpWalletSection({
   onUpdateState,
   onSelectSection,
 }: UcpWalletSectionProps) {
+  const [viewTab, setViewTab] = React.useState<'wallet' | 'revenue'>('wallet');
   const [actionTab, setActionTab] = React.useState<'deposit' | 'withdraw'>('deposit');
   const [currency, setCurrency] = React.useState<CurrencyCode>('USD');
   const [amountInput, setAmountInput] = React.useState('100');
@@ -270,6 +273,45 @@ export function UcpWalletSection({
         </p>
       </header>
 
+      <div className="flex flex-wrap gap-1.5 border-b border-border pb-3">
+        <button
+          type="button"
+          aria-pressed={viewTab === 'wallet'}
+          onClick={() => setViewTab('wallet')}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors',
+            viewTab === 'wallet'
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-border bg-card text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <Wallet className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Wallet &amp; Ledger</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={viewTab === 'revenue'}
+          onClick={() => setViewTab('revenue')}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors',
+            viewTab === 'revenue'
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-border bg-card text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <PieChart className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Revenue &amp; Royalty Splits</span>
+        </button>
+      </div>
+
+      {viewTab === 'revenue' ? (
+        <RevenueSplitsPanel
+          state={state}
+          onUpdateState={onUpdateState}
+          onSelectSection={onSelectSection}
+        />
+      ) : (
+        <>
       {/* Universal Balance Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card className="p-5 space-y-1.5">
@@ -675,6 +717,8 @@ export function UcpWalletSection({
           </div>
         )}
       </AdaptiveModal>
+        </>
+      )}
     </div>
   );
 }

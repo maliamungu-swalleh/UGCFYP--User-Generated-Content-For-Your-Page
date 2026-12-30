@@ -1,11 +1,13 @@
 import * as React from 'react';
-import { Bell, CheckCheck, MailOpen } from 'lucide-react';
+import { Bell, CheckCheck, MailOpen, MessageSquare } from 'lucide-react';
 import { toast } from 'sonner';
+import type { UcpSection } from '@/src/types/discovery';
 import {
   appendActivity,
   type MockAccountSession,
   type NotificationChannelPrefs,
 } from '@/src/features/auth/lib/authSession';
+import { UnifiedInboxPanel } from '@/src/features/ucp/components/UnifiedInboxPanel';
 import { Switch } from '@/src/components/ui/controls';
 import { Button } from '@/src/components/ui/button';
 import { Card } from '@/src/components/ui/card';
@@ -14,6 +16,7 @@ import { cn } from '@/src/lib/utils';
 interface UcpNotificationsSectionProps {
   session: MockAccountSession;
   onUpdateSession: (patch: Partial<MockAccountSession>) => void;
+  onSelectSection?: (section: UcpSection) => void;
 }
 
 const PREF_ROWS: Array<{
@@ -46,7 +49,9 @@ const PREF_ROWS: Array<{
 export function UcpNotificationsSection({
   session,
   onUpdateSession,
+  onSelectSection,
 }: UcpNotificationsSectionProps) {
+  const [sectionTab, setSectionTab] = React.useState<'inbox' | 'alerts'>('inbox');
   const [filter, setFilter] = React.useState<'all' | 'unread'>('all');
   const [categoryFilter, setCategoryFilter] = React.useState<string>('all');
   const [prefsDraft, setPrefsDraft] = React.useState<NotificationChannelPrefs>(
@@ -112,19 +117,55 @@ export function UcpNotificationsSection({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-            Notifications
+            Communication &amp; Notifications
           </h1>
           <p className="text-sm text-muted-foreground">
-            Configure in-app and email preferences and review your notification history. Preview
-            only — no external delivery service is connected.
+            Threaded client inquiries, negotiations, and quote messages alongside your in-app and
+            email alert preferences.
           </p>
         </div>
-        {isDirty && (
-          <p className="text-xs font-semibold text-warning" role="status">
-            Unsaved changes
-          </p>
-        )}
       </div>
+
+      <div className="flex flex-wrap gap-1.5 border-b border-border pb-3">
+        <button
+          type="button"
+          aria-pressed={sectionTab === 'inbox'}
+          onClick={() => setSectionTab('inbox')}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors',
+            sectionTab === 'inbox'
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-border bg-card text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Inbox &amp; Negotiations</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={sectionTab === 'alerts'}
+          onClick={() => setSectionTab('alerts')}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors',
+            sectionTab === 'alerts'
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-border bg-card text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <Bell className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Alerts &amp; Channels{unreadCount > 0 ? ` (${unreadCount})` : ''}</span>
+        </button>
+      </div>
+
+      {sectionTab === 'inbox' ? (
+        <UnifiedInboxPanel onSelectSection={onSelectSection} />
+      ) : (
+        <>
+          {isDirty && (
+            <p className="text-xs font-semibold text-warning" role="status">
+              Unsaved changes
+            </p>
+          )}
 
       {/* Preferences Table */}
       <Card className="p-6 space-y-5">
@@ -297,6 +338,8 @@ export function UcpNotificationsSection({
           </ul>
         )}
       </Card>
+        </>
+      )}
     </div>
   );
 }

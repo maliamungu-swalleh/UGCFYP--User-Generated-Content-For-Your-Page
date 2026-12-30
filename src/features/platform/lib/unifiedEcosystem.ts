@@ -167,5 +167,5 @@ export const ECOSYSTEM_ROADMAP_6: EcosystemRoadmapPhase[] = [
   { step: 3, phase: 'Opportunities', focus: 'Jobs, auditions, grants, competitions, sponsorships and collaborations.', status: 'Active', section: 'opportunities' },
   { step: 4, phase: 'Professional growth', focus: 'Learning, mentorship, contracts, project management and business analytics.', status: 'Active', section: 'contracts' },
   { step: 5, phase: 'Intelligence', focus: 'AI assistance, matching, market intelligence and income diversification.', status: 'Active', section: 'ai_tools' },
-  { step: 6, phase: 'Global expansion', focus: 'Emerging industries, innovation, international commerce and advanced partnerships.', status: 'Next', section: 'global_talent' },
+  { step: 6, phase: 'Global expansion', focus: 'Emerging industries, innovation, international commerce and advanced partnerships.', status: 'Active', section: 'innovation' },
 ];

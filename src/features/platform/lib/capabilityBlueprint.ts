@@ -282,7 +282,7 @@ export const DOMAIN_CATALOGUE_48: DomainCatalogueEntry[] = [
   { no: 24, domain: 'Academy', group: 'Learning, talent development and innovation', responsibility: 'Courses, lessons, workshops, training and educational programs.', status: 'live', section: 'academy' },
   { no: 25, domain: 'Mentorship', group: 'Learning, talent development and innovation', responsibility: 'Mentoring, coaching, guidance and professional development relationships.', status: 'live', section: 'academy' },
   { no: 26, domain: 'Certification', group: 'Learning, talent development and innovation', responsibility: 'Skill assessments, credentials, qualifications and certifications.', status: 'consolidated', consolidatedInto: 'Academy', section: 'academy' },
-  { no: 27, domain: 'Innovation', group: 'Learning, talent development and innovation', responsibility: 'Ideas, inventions, research, prototypes and commercialization.', status: 'planned' },
+  { no: 27, domain: 'Innovation', group: 'Learning, talent development and innovation', responsibility: 'Ideas, inventions, research, prototypes and commercialization.', status: 'live', section: 'innovation' },
   { no: 28, domain: 'Challenge', group: 'Learning, talent development and innovation', responsibility: 'Paid challenges, competitions, creative contests and innovation tasks.', status: 'consolidated', consolidatedInto: 'Opportunity', section: 'opportunities' },
   { no: 29, domain: 'Resource', group: 'Learning, talent development and innovation', responsibility: 'Equipment, studios, venues, workspaces and shared professional resources.', status: 'live', section: 'bookings' },
 
@@ -292,7 +292,7 @@ export const DOMAIN_CATALOGUE_48: DomainCatalogueEntry[] = [
   { no: 32, domain: 'Trust', group: 'Finance, trust and protection', responsibility: 'Identity verification, KYC/KYB, fraud prevention and compliance evidence.', status: 'live', section: 'trust' },
   { no: 33, domain: 'Dispute', group: 'Finance, trust and protection', responsibility: 'Complaints, transaction disputes, mediation and resolution.', status: 'live', section: 'help' },
   { no: 34, domain: 'Protection', group: 'Finance, trust and protection', responsibility: 'Intellectual property evidence, ownership protection and rights management.', status: 'consolidated', consolidatedInto: 'Trust & Licensing', section: 'trust' },
-  { no: 35, domain: 'Risk', group: 'Finance, trust and protection', responsibility: 'Transaction monitoring, financial risk, abuse detection and risk decisions.', status: 'planned' },
+  { no: 35, domain: 'Risk', group: 'Finance, trust and protection', responsibility: 'Transaction monitoring, financial risk, abuse detection and risk decisions.', status: 'live', section: 'trust' },
 
   // 6. Intelligence and communication (36-41)
   { no: 36, domain: 'AI', group: 'Intelligence and communication', responsibility: 'AI agents, server-managed integrations, intelligent assistance and automation.', status: 'live', section: 'ai_tools' },
@@ -300,16 +300,16 @@ export const DOMAIN_CATALOGUE_48: DomainCatalogueEntry[] = [
   { no: 38, domain: 'Communication', group: 'Intelligence and communication', responsibility: 'Inquiries, messaging, negotiations and conversations.', status: 'live', section: 'notifications' },
   { no: 39, domain: 'Notification', group: 'Intelligence and communication', responsibility: 'Email, SMS, push and in-platform notifications.', status: 'live', section: 'notifications' },
   { no: 40, domain: 'Localization', group: 'Intelligence and communication', responsibility: 'Languages, currencies, regional settings and internationalization.', status: 'live', section: 'preferences' },
-  { no: 41, domain: 'Integration', group: 'Intelligence and communication', responsibility: 'External social platforms, music providers, payment providers and third-party APIs.', status: 'planned' },
+  { no: 41, domain: 'Integration', group: 'Intelligence and communication', responsibility: 'External social platforms, music providers, payment providers and third-party APIs.', status: 'live', section: 'trust' },
 
   // 7. Recommended supporting domains (42-48)
   { no: 42, domain: 'Funding', group: 'Recommended supporting domains', responsibility: 'Grants, scholarships, crowdfunding, sponsorship funding and project funding.', status: 'live', section: 'monetization' },
   { no: 43, domain: 'Employment', group: 'Recommended supporting domains', responsibility: 'Recruitment, employment opportunities, contracts and professional hiring.', status: 'consolidated', consolidatedInto: 'Opportunity', section: 'opportunities' },
   { no: 44, domain: 'Representation', group: 'Recommended supporting domains', responsibility: 'Talent representation, management agreements and agency relationships.', status: 'consolidated', consolidatedInto: 'Partnership', section: 'partnerships' },
   { no: 45, domain: 'Business', group: 'Recommended supporting domains', responsibility: 'Business operations, commercial records and business performance tools.', status: 'consolidated', consolidatedInto: 'AccountType & commercial domains', section: 'modes' },
-  { no: 46, domain: 'Travel', group: 'Recommended supporting domains', responsibility: 'Travel arrangements, accommodation and logistics for professional engagements.', status: 'planned' },
-  { no: 47, domain: 'Insurance', group: 'Recommended supporting domains', responsibility: 'Eligible professional, event, equipment and project insurance integrations.', status: 'planned' },
-  { no: 48, domain: 'Research', group: 'Recommended supporting domains', responsibility: 'Industry research, market intelligence and emerging profession analysis.', status: 'planned' },
+  { no: 46, domain: 'Travel', group: 'Recommended supporting domains', responsibility: 'Travel arrangements, accommodation and logistics for professional engagements.', status: 'live', section: 'bookings' },
+  { no: 47, domain: 'Insurance', group: 'Recommended supporting domains', responsibility: 'Eligible professional, event, equipment and project insurance integrations.', status: 'live', section: 'trust' },
+  { no: 48, domain: 'Research', group: 'Recommended supporting domains', responsibility: 'Industry research, market intelligence and emerging profession analysis.', status: 'live', section: 'innovation' },
 ];
 
 export interface OutsideDomainItem {
